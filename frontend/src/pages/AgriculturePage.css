@@ -1,0 +1,176 @@
+/* ========================================================
+   AgriculturePage Styling — InsureAssist Discovery Experience
+   ======================================================== */
+
+.agriculture-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.agriculture-page .path-tab-btn.active {
+  background-color: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+}
+
+.agriculture-page .path-tab-btn:hover {
+  border-color: #16a34a;
+  color: #16a34a;
+}
+
+.agriculture-page .filter-btn.active {
+  background-color: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+
+/* Dual Path Toggle */
+.discovery-path-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.path-tab-btn {
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border-color);
+  color: var(--text-body);
+  font-size: 0.92rem;
+  font-weight: 700;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+/* Assessment Card (Path A) */
+.find-suitable-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 1.5rem 0 2.5rem;
+}
+
+.assessment-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.assessment-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0 0 0.35rem;
+}
+
+.assessment-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 0 0 1.25rem;
+}
+
+.needs-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.needs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.needs-field label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.needs-field select,
+.needs-field input {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  font-size: 0.88rem;
+  color: var(--text-main);
+  background-color: var(--bg-subtle);
+  outline: none;
+  transition: all var(--transition-fast);
+}
+
+.needs-field select:focus,
+.needs-field input:focus {
+  border-color: #16a34a;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+}
+
+.needs-action-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Recommended Results */
+.recommended-results-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.recommended-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0 0 0.25rem;
+}
+
+.recommended-subtitle {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.recommended-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.rec-match-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.rec-match-card-wrapper {
+  height: 100%;
+}
+
+.rec-match-rationale {
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  font-size: 0.82rem;
+  border: 1px solid #bbf7d0;
+  background-color: #f0fdf4;
+}
+
+.rationale-label {
+  font-weight: 700;
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.rationale-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.45;
+}

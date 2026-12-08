@@ -1,0 +1,258 @@
+/* ========================================================
+   PolicyComparePage Styling — Responsive Comparison Matrix
+   ======================================================== */
+
+.compare-page {
+  padding-bottom: 4rem;
+}
+
+.compare-header-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  margin: 1.5rem 0 2rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.compare-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.compare-title {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0 0 0.35rem;
+}
+
+.compare-subtitle {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  max-width: 650px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.compare-category-tabs {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.category-tab-btn {
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-subtle);
+  color: var(--text-body);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.category-tab-btn.active-health {
+  background-color: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.category-tab-btn.active-agri {
+  background-color: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+
+/* Policy Picker Strip */
+.policy-picker-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-color);
+  flex-wrap: wrap;
+}
+
+.picker-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-right: 0.5rem;
+}
+
+.policy-chip-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-body);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  user-select: none;
+}
+
+.policy-chip-checkbox:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.policy-chip-checkbox.selected {
+  background-color: var(--primary-light);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.policy-chip-checkbox input {
+  accent-color: var(--primary-color);
+  cursor: pointer;
+}
+
+/* Comparison Matrix Table */
+.matrix-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  position: relative;
+  -webkit-overflow-scrolling: touch;
+}
+
+.compare-matrix-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+}
+
+.matrix-row-header th {
+  background-color: #f8fafc;
+  padding: 1.25rem 1rem;
+  border-bottom: 2px solid var(--border-color);
+  vertical-align: top;
+  text-align: left;
+}
+
+.matrix-th-label {
+  min-width: 200px;
+  position: sticky;
+  left: 0;
+  background-color: #f8fafc !important;
+  z-index: 4;
+  border-right: 2px solid var(--border-color);
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.04);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.matrix-th-policy {
+  min-width: 260px;
+  border-right: 1px solid var(--border-color);
+}
+
+.policy-col-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.matrix-policy-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0.25rem 0 0;
+  line-height: 1.3;
+}
+
+.matrix-policy-provider {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.btn-remove-col {
+  align-self: flex-start;
+  margin-top: 0.4rem;
+  background: none;
+  border: none;
+  color: #dc2626;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.btn-remove-col:hover {
+  text-decoration: underline;
+}
+
+/* Matrix Table Rows */
+.compare-matrix-table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.compare-matrix-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.compare-matrix-table tbody tr:hover .matrix-row-label {
+  background-color: #f8fafc;
+}
+
+.matrix-row-label {
+  padding: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  border-bottom: 1px solid var(--border-color);
+  border-right: 2px solid var(--border-color);
+  background-color: #ffffff;
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.04);
+  vertical-align: top;
+  font-size: 0.86rem;
+}
+
+.matrix-td-value {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+  color: var(--text-body);
+  line-height: 1.5;
+  vertical-align: top;
+}
+
+.matrix-td-value:last-child {
+  border-right: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .compare-title {
+    font-size: 1.5rem;
+  }
+
+  .matrix-th-label,
+  .matrix-row-label {
+    min-width: 150px;
+    font-size: 0.82rem;
+  }
+
+  .matrix-th-policy {
+    min-width: 220px;
+  }
+}
