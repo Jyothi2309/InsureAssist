@@ -1,5 +1,5 @@
 /* ========================================================
-   HomePage Styling — Clean Modern SaaS Layout
+   HomePage Styling — Interactive Modern Insurtech Design
    ======================================================== */
 
 .home-page {
@@ -50,17 +50,17 @@
   gap: 0.5rem;
 }
 
-/* 1. COMPACT HERO */
+/* 1. HERO SECTION */
 .hero-section {
   padding: 2.75rem 0 2.5rem;
-  background: radial-gradient(circle at 85% 20%, rgba(219, 234, 254, 0.45) 0%, rgba(248, 250, 252, 0) 60%),
+  background: radial-gradient(circle at 82% 22%, rgba(219, 234, 254, 0.5) 0%, rgba(248, 250, 252, 0) 60%),
               linear-gradient(180deg, #ffffff 0%, var(--bg-page) 100%);
   border-bottom: 1px solid var(--border-color);
 }
 
 .hero-container {
   display: grid;
-  grid-template-columns: 1.2fr 0.85fr;
+  grid-template-columns: 1.12fr 0.88fr;
   gap: 2.5rem;
   align-items: center;
 }
@@ -105,11 +105,11 @@
 }
 
 .hero-title {
-  font-size: 2.45rem;
+  font-size: 2.5rem;
   font-weight: 800;
   color: var(--text-main);
   line-height: 1.15;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.9rem;
   letter-spacing: -0.03em;
 }
 
@@ -122,19 +122,23 @@
   color: var(--text-muted);
   line-height: 1.55;
   margin-bottom: 1.5rem;
-  max-width: 560px;
+  max-width: 540px;
 }
 
 .hero-cta-row {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1.15rem;
   flex-wrap: wrap;
   margin-bottom: 1.5rem;
 }
 
+.hero-primary-cta {
+  box-shadow: 0 6px 16px rgba(29, 78, 216, 0.22);
+}
+
 .hero-text-link {
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-weight: 700;
   color: var(--primary-color);
   transition: color var(--transition-fast);
@@ -166,7 +170,7 @@
   width: 17px;
   height: 17px;
   border-radius: 50%;
-  background-color: var(--success-subtle, #dcfce7);
+  background-color: #dcfce7;
   color: var(--success-dark);
   display: inline-flex;
   align-items: center;
@@ -175,147 +179,158 @@
   font-weight: 800;
 }
 
-/* Right Hero Visual Card */
-.hero-snapshot-card {
+/* Interactive Dual-Sector Visual Panel */
+.hero-interactive-visual {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 1.35rem;
-  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-xl);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
 }
 
-.snapshot-top-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.hero-interactive-visual.theme-health {
+  border-top: 4px solid var(--health-accent);
 }
 
-.snapshot-free-tag {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--success-dark);
+.hero-interactive-visual.theme-agri {
+  border-top: 4px solid var(--agri-accent);
 }
 
-.snapshot-pillars {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.pillar-row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.65rem 0.85rem;
+.visual-sector-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  background-color: var(--bg-subtle);
+  padding: 0.3rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  background-color: var(--bg-page);
+}
+
+.visual-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
   transition: all var(--transition-fast);
 }
 
-.pillar-row:hover {
-  background-color: #ffffff;
-  transform: translateX(2px);
-  box-shadow: var(--shadow-xs);
-}
-
-.pillar-health:hover {
-  border-color: var(--health-accent);
-}
-
-.pillar-agri:hover {
-  border-color: var(--agri-accent);
-}
-
-.pillar-compare:hover {
-  border-color: var(--primary-color);
-}
-
-.pillar-icon {
-  font-size: 1.25rem;
-  flex-shrink: 0;
-}
-
-.pillar-info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.pillar-info strong {
-  font-size: 0.88rem;
+.visual-tab-btn:hover {
   color: var(--text-main);
 }
 
-.pillar-info span {
-  font-size: 0.76rem;
-  color: var(--text-muted);
+.visual-tab-btn.active-health {
+  background-color: #ffffff;
+  color: var(--health-hover);
+  box-shadow: var(--shadow-xs);
 }
 
-.pillar-arrow {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  font-weight: 700;
+.visual-tab-btn.active-agri {
+  background-color: #ffffff;
+  color: var(--agri-hover);
+  box-shadow: var(--shadow-xs);
 }
 
-.snapshot-header {
+.visual-preview-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  animation: fadeInPreview 0.22s ease-out;
+}
+
+@keyframes fadeInPreview {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.visual-artwork-row {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 1rem;
 }
 
-.snapshot-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--primary-color);
-  color: #ffffff;
-  font-size: 1.2rem;
-  font-weight: 800;
+.visual-illustration {
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-lg);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
-.snapshot-title {
-  font-size: 1.1rem;
-  margin: 0.2rem 0 0;
+.art-health {
+  background-color: var(--health-light);
+  border: 1px solid var(--health-subtle);
 }
 
-.snapshot-kpi-grid {
+.art-agri {
+  background-color: var(--agri-light);
+  border: 1px solid var(--agri-subtle);
+}
+
+.sector-svg {
+  width: 46px;
+  height: 46px;
+}
+
+.visual-headline-block {
+  flex: 1;
+}
+
+.visual-card-title {
+  font-size: 1.15rem;
+  margin: 0.3rem 0 0.2rem;
+}
+
+.visual-card-sub {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.visual-metrics-pills {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
 }
 
-.snapshot-kpi {
-  background: var(--bg-page);
+.v-metric {
+  background-color: var(--bg-page);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 0.75rem;
+  padding: 0.65rem 0.85rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: 0.1rem;
 }
 
-.kpi-num {
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: var(--primary-color);
-  line-height: 1.1;
-}
-
-.kpi-lbl {
-  font-size: 0.74rem;
-  font-weight: 600;
+.v-metric span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
   color: var(--text-muted);
-  margin-top: 0.2rem;
 }
 
-.snapshot-actions {
+.v-metric strong {
+  font-size: 0.94rem;
+  color: var(--text-main);
+}
+
+.visual-card-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.65rem;
@@ -325,18 +340,27 @@
   width: 100%;
 }
 
-.snapshot-skeleton-line {
-  height: 18px;
-  background: var(--bg-subtle);
-  border-radius: var(--radius-sm);
+.visual-member-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.8rem;
+  color: var(--text-body);
 }
 
-.snapshot-skeleton-line.wide {
-  height: 28px;
-  width: 70%;
+.member-strip-link {
+  font-weight: 700;
+  color: var(--primary-color);
 }
 
-/* 2. CATEGORIES SECTION */
+.member-strip-link:hover {
+  text-decoration: underline;
+}
+
+/* 2. CLICKABLE CATEGORY CARDS */
 .categories-section {
   padding: 2.5rem 0;
   background-color: var(--bg-page);
@@ -344,6 +368,10 @@
 
 .section-header-inline {
   margin-bottom: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
 }
 
 .category-cards-grid {
@@ -355,53 +383,75 @@
 .category-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
+  border-radius: var(--radius-xl);
+  padding: 1.65rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
   box-shadow: var(--shadow-sm);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
+  cursor: pointer;
 }
 
 .category-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .category-card-health {
   border-top: 4px solid var(--health-accent);
 }
 
+.category-card-health:hover {
+  border-color: var(--health-accent);
+  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+}
+
 .category-card-agri {
   border-top: 4px solid var(--agri-accent);
+}
+
+.category-card-agri:hover {
+  border-color: var(--agri-accent);
+  background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
 }
 
 .category-card-top {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.95rem;
 }
 
 .category-icon-wrapper {
-  width: 46px;
-  height: 46px;
+  width: 50px;
+  height: 50px;
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.45rem;
   flex-shrink: 0;
+  transition: transform var(--transition-base);
+}
+
+.category-card:hover .category-icon-wrapper {
+  transform: scale(1.06);
+}
+
+.cat-icon-svg {
+  width: 26px;
+  height: 26px;
 }
 
 .health-icon-bg {
   background-color: var(--health-light);
   border: 1px solid var(--health-subtle);
+  color: var(--health-accent);
 }
 
 .agri-icon-bg {
   background-color: var(--agri-light);
   border: 1px solid var(--agri-subtle);
+  color: var(--agri-accent);
 }
 
 .category-title {
@@ -441,9 +491,47 @@
   border: 1px solid var(--agri-subtle);
 }
 
-/* 3. USER JOURNEY */
+.category-card-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-top: auto;
+  transition: background-color var(--transition-fast);
+}
+
+.health-cta {
+  background-color: var(--health-accent);
+  color: #ffffff;
+}
+
+.category-card-health:hover .health-cta {
+  background-color: var(--health-hover);
+}
+
+.agri-cta {
+  background-color: var(--agri-accent);
+  color: #ffffff;
+}
+
+.category-card-agri:hover .agri-cta {
+  background-color: var(--agri-hover);
+}
+
+.cta-arrow {
+  transition: transform var(--transition-fast);
+}
+
+.category-card:hover .cta-arrow {
+  transform: translateX(4px);
+}
+
+/* 3. HOW IT WORKS + KEY FEATURES */
 .how-it-works-section {
-  padding: 2.25rem 0;
+  padding: 2.5rem 0;
   background-color: #ffffff;
   border-top: 1px solid var(--border-color);
   border-bottom: 1px solid var(--border-color);
@@ -453,20 +541,22 @@
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 .journey-card {
   background-color: var(--bg-page);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 1.1rem;
+  padding: 1.15rem;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .journey-card:hover {
+  transform: translateY(-2px);
   border-color: var(--primary-subtle);
   background-color: #ffffff;
   box-shadow: var(--shadow-sm);
@@ -551,9 +641,50 @@
   background-color: var(--agri-subtle);
 }
 
-/* 4. TRUST STRIP */
+/* Compact Key Features Strip */
+.key-features-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.kf-item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-color);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.kf-item:hover {
+  border-color: var(--primary-subtle);
+  background-color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.kf-icon {
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.kf-item strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-main);
+}
+
+.kf-item span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* 4. OFFICIAL PORTALS & CTA STRIP */
 .trust-section {
-  padding: 1.75rem 0 2.5rem;
+  padding: 2rem 0 2.75rem;
   background-color: var(--bg-page);
 }
 
@@ -561,23 +692,29 @@
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 1.25rem 1.5rem;
+  padding: 1.35rem 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 1rem;
 }
 
-.trust-strip-meta {
+.trust-cta-header {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  justify-content: space-between;
+  gap: 1rem;
   flex-wrap: wrap;
 }
 
-.trust-strip-note {
-  font-size: 0.86rem;
-  color: var(--text-muted);
-  font-weight: 500;
+.trust-cta-title {
+  font-size: 1.15rem;
+  margin: 0.35rem 0 0;
+}
+
+.trust-cta-actions {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
 }
 
 .portals-grid-compact {
@@ -621,6 +758,10 @@
     grid-template-columns: repeat(3, 1fr);
   }
 
+  .key-features-strip {
+    grid-template-columns: 1fr;
+  }
+
   .portals-grid-compact {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -628,7 +769,7 @@
 
 @media (max-width: 768px) {
   .hero-title {
-    font-size: 1.9rem;
+    font-size: 2rem;
   }
 
   .category-cards-grid {
@@ -640,6 +781,10 @@
   }
 
   .portals-grid-compact {
+    grid-template-columns: 1fr;
+  }
+
+  .visual-card-actions {
     grid-template-columns: 1fr;
   }
 }

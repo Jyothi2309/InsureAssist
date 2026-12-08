@@ -6,6 +6,9 @@ import './HomePage.css';
 export default function HomePage() {
   const { user, loading } = useAuth();
   const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [heroSector, setHeroSector] = useState(
+    user?.categoryInterest === 'agriculture' ? 'agriculture' : 'health'
+  );
 
   const showOnboardingBanner =
     user &&
@@ -15,10 +18,11 @@ export default function HomePage() {
 
   const existingCount = user?.existingPolicies?.length || 0;
   const selectedCount = user?.selectedPolicies?.length || 0;
+  const isHealthPreview = heroSector === 'health';
 
   return (
     <div className="home-page">
-      {/* Compact Onboarding Prompt for Policyholders */}
+      {/* Onboarding Notification Banner */}
       {showOnboardingBanner && (
         <aside className="onboarding-banner-wrapper" aria-label="Policy Onboarding Notification">
           <div className="container onboarding-banner-card">
@@ -26,7 +30,7 @@ export default function HomePage() {
               <span className="onboarding-banner-icon" aria-hidden="true">📋</span>
               <div>
                 <strong className="onboarding-banner-title">
-                  Complete your policy portfolio, {user.fullName}
+                  Complete your portfolio, {user.fullName}
                 </strong>
                 <span className="onboarding-banner-desc">
                   Record your existing policy to unlock renewal alerts and claim checklists.
@@ -49,7 +53,7 @@ export default function HomePage() {
         </aside>
       )}
 
-      {/* 1. COMPACT HERO SECTION */}
+      {/* 1. COMPACT INTERACTIVE HERO SECTION */}
       <section className="hero-section">
         <div className="container hero-container">
           <div className="hero-content">
@@ -62,24 +66,25 @@ export default function HomePage() {
             </div>
 
             <h1 className="hero-title">
-              Clarity for <span className="hero-title-highlight">Health &amp; Crop</span> Insurance.
+              Understand Policies. <br />
+              <span className="hero-title-highlight">Make Decisions.</span>
             </h1>
 
             <p className="hero-subtitle">
-              Discover verified schemes, check preliminary eligibility, compare coverage side-by-side, and follow structured enrollment and claim checklists.
+              Discover verified health and crop schemes, check preliminary eligibility, compare coverage side-by-side, and get personalized guidance without sales bias.
             </p>
 
             <div className="hero-cta-row">
-              <a href="#insurance-categories" className="btn btn-primary btn-lg">
+              <a href="#insurance-categories" className="btn btn-primary btn-lg hero-primary-cta">
                 Explore Policies ↓
               </a>
               {user ? (
-                <Link to="/dashboard" className="hero-text-link">
-                  Go to Dashboard →
+                <Link to="/dashboard" className="btn btn-secondary btn-lg">
+                  My Dashboard →
                 </Link>
               ) : (
                 <Link to="/register" className="hero-text-link">
-                  Create Free Profile →
+                  Get Personalized Matches →
                 </Link>
               )}
             </div>
@@ -100,188 +105,246 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right-Side Visual Snapshot Card */}
+          {/* Interactive Dual-Sector Visual Panel */}
           <div className="hero-card-wrapper">
-            {loading ? (
-              <div className="hero-snapshot-card" aria-busy="true">
-                <div className="snapshot-skeleton-line wide" />
-                <div className="snapshot-skeleton-line" />
-                <div className="snapshot-skeleton-line" />
+            <div className={`hero-interactive-visual ${isHealthPreview ? 'theme-health' : 'theme-agri'}`}>
+              {/* Sector Switcher Tabs */}
+              <div className="visual-sector-tabs" role="tablist" aria-label="Preview insurance sector">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isHealthPreview}
+                  className={`visual-tab-btn ${isHealthPreview ? 'active-health' : ''}`}
+                  onClick={() => setHeroSector('health')}
+                >
+                  🩺 Health Insurance
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={!isHealthPreview}
+                  className={`visual-tab-btn ${!isHealthPreview ? 'active-agri' : ''}`}
+                  onClick={() => setHeroSector('agriculture')}
+                >
+                  🌾 Crop Insurance
+                </button>
               </div>
-            ) : user ? (
-              <div className="hero-snapshot-card auth-snapshot">
-                <div className="snapshot-header">
-                  <div className="snapshot-avatar">
-                    {user.fullName ? user.fullName.charAt(0).toUpperCase() : 'U'}
+
+              {/* Animated Visual Illustration + Highlights */}
+              <div className="visual-preview-body" key={heroSector}>
+                <div className="visual-artwork-row">
+                  <div className={`visual-illustration ${isHealthPreview ? 'art-health' : 'art-agri'}`} aria-hidden="true">
+                    {isHealthPreview ? (
+                      <svg viewBox="0 0 64 64" fill="none" className="sector-svg">
+                        <path
+                          d="M32 6L10 15v15c0 14.5 9.4 27.6 22 31 12.6-3.4 22-16.5 22-31V15L32 6z"
+                          fill="#e0f2fe"
+                          stroke="#0284c7"
+                          strokeWidth="2.5"
+                        />
+                        <path
+                          d="M32 22v18M23 31h18"
+                          stroke="#0284c7"
+                          strokeWidth="4"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    ) : (
+                      <svg viewBox="0 0 64 64" fill="none" className="sector-svg">
+                        <path
+                          d="M32 6L10 15v15c0 14.5 9.4 27.6 22 31 12.6-3.4 22-16.5 22-31V15L32 6z"
+                          fill="#dcfce7"
+                          stroke="#059669"
+                          strokeWidth="2.5"
+                        />
+                        <path
+                          d="M32 43V23m0 10c0-6 5-10 11-10-1 6-5 10-11 10zm0 4c0-5-5-9-11-9 1 5 5 9 11 9z"
+                          stroke="#059669"
+                          strokeWidth="2.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    )}
                   </div>
-                  <div>
-                    <span className="badge badge-verified">Active Member</span>
-                    <h3 className="snapshot-title">{user.fullName}</h3>
+
+                  <div className="visual-headline-block">
+                    <span className={`badge ${isHealthPreview ? 'badge-health' : 'badge-agri'}`}>
+                      {isHealthPreview ? 'Medical Protection' : 'Harvest Protection'}
+                    </span>
+                    <h3 className="visual-card-title">
+                      {isHealthPreview ? 'Health Coverage Guide' : 'Agricultural Risk Shield'}
+                    </h3>
+                    <p className="visual-card-sub">
+                      {isHealthPreview
+                        ? 'PM-JAY ₹5L family safety net & IRDAI standard retail plans.'
+                        : 'Subsidized PMFBY & weather-index cover for seasonal crops.'}
+                    </p>
                   </div>
                 </div>
 
-                <div className="snapshot-kpi-grid">
-                  <div className="snapshot-kpi">
-                    <span className="kpi-num">{existingCount}</span>
-                    <span className="kpi-lbl">Existing Policies</span>
-                  </div>
-                  <div className="snapshot-kpi">
-                    <span className="kpi-num">{selectedCount}</span>
-                    <span className="kpi-lbl">Shortlisted</span>
-                  </div>
+                <div className="visual-metrics-pills">
+                  {isHealthPreview ? (
+                    <>
+                      <div className="v-metric">
+                        <span>Cashless Cover</span>
+                        <strong>Up to ₹5 Lakh</strong>
+                      </div>
+                      <div className="v-metric">
+                        <span>Waiting Rules</span>
+                        <strong>Transparent</strong>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="v-metric">
+                        <span>Farmer Share</span>
+                        <strong>1.5% – 2.0%</strong>
+                      </div>
+                      <div className="v-metric">
+                        <span>Loss Alert</span>
+                        <strong>72-Hr Window</strong>
+                      </div>
+                    </>
+                  )}
                 </div>
 
-                <div className="snapshot-actions">
-                  <Link to="/dashboard" className="btn btn-primary btn-sm btn-full">
-                    Open Dashboard →
+                <div className="visual-card-actions">
+                  <Link
+                    to={isHealthPreview ? '/health' : '/agriculture'}
+                    className={`btn btn-sm btn-full ${isHealthPreview ? 'btn-health' : 'btn-agri'}`}
+                  >
+                    {isHealthPreview ? 'Browse Health Policies →' : 'Browse Crop Schemes →'}
                   </Link>
-                  <Link to="/profile" className="btn btn-outline btn-sm btn-full">
-                    Profile &amp; Portfolio
+                  <Link
+                    to={isHealthPreview ? '/policies/pmjay#eligibility' : '/policies/pmfby#eligibility'}
+                    className="btn btn-outline btn-sm btn-full"
+                  >
+                    ⚡ Check Eligibility
                   </Link>
                 </div>
               </div>
-            ) : (
-              <div className="hero-snapshot-card visitor-snapshot">
-                <div className="snapshot-top-row">
-                  <span className="badge badge-primary">Decision Support</span>
-                  <span className="snapshot-free-tag">100% Free</span>
-                </div>
 
-                <div className="snapshot-pillars">
-                  <Link to="/health" className="pillar-row pillar-health">
-                    <span className="pillar-icon">🩺</span>
-                    <div className="pillar-info">
-                      <strong>Health Schemes</strong>
-                      <span>PM-JAY ₹5L &amp; IRDAI Standard</span>
-                    </div>
-                    <span className="pillar-arrow">→</span>
-                  </Link>
-
-                  <Link to="/agriculture" className="pillar-row pillar-agri">
-                    <span className="pillar-icon">🌾</span>
-                    <div className="pillar-info">
-                      <strong>Crop Protection</strong>
-                      <span>PMFBY (1.5%–2%) &amp; RWBCIS</span>
-                    </div>
-                    <span className="pillar-arrow">→</span>
-                  </Link>
-
-                  <Link to="/compare" className="pillar-row pillar-compare">
-                    <span className="pillar-icon">⚖️</span>
-                    <div className="pillar-info">
-                      <strong>Compare Side-by-Side</strong>
-                      <span>Limits, waiting rules &amp; exclusions</span>
-                    </div>
-                    <span className="pillar-arrow">→</span>
+              {/* Member Status Bar (when logged in) */}
+              {!loading && user && (
+                <div className="visual-member-strip">
+                  <span>
+                    <strong>{user.fullName}</strong> • {existingCount} Active • {selectedCount} Saved
+                  </span>
+                  <Link to="/dashboard" className="member-strip-link">
+                    Dashboard →
                   </Link>
                 </div>
-
-                <Link to="/register" className="btn btn-secondary btn-sm btn-full">
-                  Get Personalized Recommendations →
-                </Link>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 2. TWO DISTINCT INSURANCE CATEGORIES */}
+      {/* 2. INTERACTIVE CLICKABLE SECTOR CARDS */}
       <section className="categories-section" id="insurance-categories">
         <div className="container">
           <div className="section-header-inline">
-            <div>
-              <h2 className="section-title">Choose Your Insurance Sector</h2>
-              <p className="section-desc">
-                Select a category to browse schemes, match your needs, or compare terms.
-              </p>
-            </div>
+            <span className="badge badge-primary">Choose Sector</span>
+            <h2 className="section-title">Explore Insurance Categories</h2>
           </div>
 
           <div className="category-cards-grid">
-            {/* Health Insurance Card */}
-            <div className="category-card category-card-health">
+            {/* Clickable Health Insurance Card (Blue) */}
+            <Link to="/health" className="category-card category-card-health">
               <div className="category-card-top">
-                <div className="category-icon-wrapper health-icon-bg">🩺</div>
+                <div className="category-icon-wrapper health-icon-bg" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="cat-icon-svg">
+                    <path d="M12 21s-7-4.5-9-9.5C1.5 7.5 4.5 4 8.5 4c2 0 3.5 1 3.5 2.5C12 5 13.5 4 15.5 4 19.5 4 22.5 7.5 21 11.5c-2 5-9 9.5-9 9.5z" />
+                    <path d="M9 12h6M12 9v6" />
+                  </svg>
+                </div>
                 <div>
-                  <span className="badge badge-health">Health Protection</span>
-                  <h3 className="category-title">Health Insurance</h3>
+                  <span className="badge badge-health">Health Insurance</span>
+                  <h3 className="category-title">Individual &amp; Family Medical Care</h3>
                 </div>
               </div>
 
               <p className="category-description">
-                Hospitalization cover, cashless networks, and transparent waiting-period rules for families and seniors.
+                Hospitalization coverage, cashless networks, and clear waiting-period rules.
               </p>
 
               <div className="category-chip-list">
-                <span className="feature-chip chip-health">Cashless Care</span>
-                <span className="feature-chip chip-health">PM-JAY ₹5L Cover</span>
-                <span className="feature-chip chip-health">Clear Waiting Rules</span>
+                <span className="feature-chip chip-health">🏥 Cashless Hospitals</span>
+                <span className="feature-chip chip-health">🛡️ PM-JAY ₹5L</span>
+                <span className="feature-chip chip-health">⏳ Waiting Rules</span>
               </div>
 
-              <Link to="/health" className="btn btn-health btn-full">
-                Explore Health Policies →
-              </Link>
-            </div>
+              <div className="category-card-cta health-cta">
+                <span>Explore Health Policies</span>
+                <span className="cta-arrow">→</span>
+              </div>
+            </Link>
 
-            {/* Agricultural Insurance Card */}
-            <div className="category-card category-card-agri">
+            {/* Clickable Agricultural Insurance Card (Green) */}
+            <Link to="/agriculture" className="category-card category-card-agri">
               <div className="category-card-top">
-                <div className="category-icon-wrapper agri-icon-bg">🌾</div>
+                <div className="category-icon-wrapper agri-icon-bg" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="cat-icon-svg">
+                    <path d="M12 22V10" />
+                    <path d="M12 14c0-4.5 3.5-8 8-8 0 4.5-3.5 8-8 8z" />
+                    <path d="M12 17c0-4-3-7-7-7 0 4 3 7 7 7z" />
+                  </svg>
+                </div>
                 <div>
-                  <span className="badge badge-agri">Agricultural Security</span>
-                  <h3 className="category-title">Agricultural Insurance</h3>
+                  <span className="badge badge-agri">Agricultural Insurance</span>
+                  <h3 className="category-title">Crop &amp; Weather Protection</h3>
                 </div>
               </div>
 
               <p className="category-description">
-                Seasonal crop protection with subsidized farmer premiums and statutory 72-hour calamity reporting.
+                Seasonal crop protection with subsidized farmer premiums and calamity alerts.
               </p>
 
               <div className="category-chip-list">
-                <span className="feature-chip chip-agri">1.5%–2% Farmer Share</span>
-                <span className="feature-chip chip-agri">72-Hr Calamity Window</span>
-                <span className="feature-chip chip-agri">Direct DBT Payouts</span>
+                <span className="feature-chip chip-agri">🌱 1.5%–2% Share</span>
+                <span className="feature-chip chip-agri">⏱️ 72-Hr Intimation</span>
+                <span className="feature-chip chip-agri">💳 Direct DBT</span>
               </div>
 
-              <Link to="/agriculture" className="btn btn-agri btn-full">
-                Explore Crop Schemes →
-              </Link>
-            </div>
+              <div className="category-card-cta agri-cta">
+                <span>Explore Agricultural Schemes</span>
+                <span className="cta-arrow">→</span>
+              </div>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* 3. GUIDED USER JOURNEY (5 DISTINCT STEP DESTINATIONS) */}
-      <section className="how-it-works-section" id="user-journey">
+      {/* 3. HOW INSUREASSIST WORKS + KEY FEATURES */}
+      <section className="how-it-works-section" id="how-it-works">
         <div className="container">
           <div className="section-header-inline">
-            <div>
-              <h2 className="section-title">InsureAssist Guided Journey</h2>
-              <p className="section-desc">Jump straight to the step you need.</p>
-            </div>
+            <span className="badge badge-primary">Simple Process</span>
+            <h2 className="section-title">How InsureAssist Works</h2>
           </div>
 
           <div className="journey-flow-grid">
-            {/* Step 1: Discover Policies */}
+            {/* Step 1 */}
             <div className="journey-card">
               <div className="journey-top">
                 <span className="journey-step-badge">1</span>
-                <h4 className="journey-title">Discover Policies</h4>
+                <h4 className="journey-title">Discover Schemes</h4>
               </div>
-              <p className="journey-text">Browse verified health or crop schemes.</p>
+              <p className="journey-text">Browse verified health or crop policies.</p>
               <div className="journey-action-group">
                 <Link to="/health" className="journey-sublink health-sublink">🩺 Health</Link>
                 <Link to="/agriculture" className="journey-sublink agri-sublink">🌾 Agriculture</Link>
               </div>
             </div>
 
-            {/* Step 2: Share Requirements */}
+            {/* Step 2 */}
             <div className="journey-card">
               <div className="journey-top">
                 <span className="journey-step-badge">2</span>
                 <h4 className="journey-title">Share Needs</h4>
               </div>
-              <p className="journey-text">Set preferences for tailored matches.</p>
+              <p className="journey-text">Get recommendations matched to your profile.</p>
               <div className="journey-action-group">
                 <Link to={user ? '/profile' : '/register'} className="journey-link">
                   {user ? 'Update Profile →' : 'Create Profile →'}
@@ -289,57 +352,90 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Step 3: Check Eligibility */}
+            {/* Step 3 */}
             <div className="journey-card">
               <div className="journey-top">
                 <span className="journey-step-badge">3</span>
                 <h4 className="journey-title">Check Eligibility</h4>
               </div>
-              <p className="journey-text">Run preliminary criteria checks.</p>
+              <p className="journey-text">Evaluate statutory criteria in seconds.</p>
               <div className="journey-action-group">
                 <Link to="/policies/pmjay#eligibility" className="journey-sublink health-sublink">🩺 PM-JAY</Link>
                 <Link to="/policies/pmfby#eligibility" className="journey-sublink agri-sublink">🌾 PMFBY</Link>
               </div>
             </div>
 
-            {/* Step 4: Compare Policies */}
+            {/* Step 4 */}
             <div className="journey-card">
               <div className="journey-top">
                 <span className="journey-step-badge">4</span>
                 <h4 className="journey-title">Compare Options</h4>
               </div>
-              <p className="journey-text">Contrast limits, premiums &amp; clauses.</p>
+              <p className="journey-text">Contrast limits, premiums &amp; exclusions.</p>
               <div className="journey-action-group">
-                <Link to="/compare" className="journey-link">Open Matrix →</Link>
+                <Link to="/compare" className="journey-link">Compare Side-by-Side →</Link>
               </div>
             </div>
 
-            {/* Step 5: Get Guidance */}
+            {/* Step 5 */}
             <div className="journey-card">
               <div className="journey-top">
                 <span className="journey-step-badge">5</span>
                 <h4 className="journey-title">Get Guidance</h4>
               </div>
-              <p className="journey-text">Enrollment, renewal &amp; claim checklists.</p>
+              <p className="journey-text">Follow enrollment, renewal &amp; claim steps.</p>
               <div className="journey-action-group">
                 <Link to={user ? '/dashboard' : '/login'} className="journey-link">
-                  {user ? 'My Dashboard →' : 'Sign In →'}
+                  {user ? 'Open Dashboard →' : 'Sign In →'}
                 </Link>
               </div>
             </div>
           </div>
+
+          {/* Compact Key Feature Highlights */}
+          <div className="key-features-strip">
+            <Link to={user ? '/dashboard' : '/register'} className="kf-item">
+              <span className="kf-icon">🎯</span>
+              <div>
+                <strong>Personalized Matches</strong>
+                <span>Ranked by your sector &amp; coverage gaps</span>
+              </div>
+            </Link>
+            <Link to="/compare" className="kf-item">
+              <span className="kf-icon">⚖️</span>
+              <div>
+                <strong>Side-by-Side Matrix</strong>
+                <span>Compare up to 4 policies clearly</span>
+              </div>
+            </Link>
+            <Link to={user ? '/dashboard' : '/login'} className="kf-item">
+              <span className="kf-icon">🛡️</span>
+              <div>
+                <strong>Step-by-Step Checklists</strong>
+                <span>Intent-based enrollment &amp; claim prep</span>
+              </div>
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* 4. OFFICIAL PORTALS STRIP */}
+      {/* 4. OFFICIAL PORTALS & FINAL CTA STRIP */}
       <section className="trust-section">
         <div className="container">
           <div className="trust-strip-card">
-            <div className="trust-strip-meta">
-              <span className="badge badge-verified">Official Portals</span>
-              <span className="trust-strip-note">
-                Unbiased guidance with direct links to authorized public schemes
-              </span>
+            <div className="trust-cta-header">
+              <div>
+                <span className="badge badge-verified">Direct Official Links</span>
+                <h3 className="trust-cta-title">Ready to find the right coverage?</h3>
+              </div>
+              <div className="trust-cta-actions">
+                <Link to={user ? '/dashboard' : '/register'} className="btn btn-primary btn-sm">
+                  {user ? 'Go to Dashboard →' : 'Create Free Profile →'}
+                </Link>
+                <Link to="/compare" className="btn btn-outline btn-sm">
+                  Compare Policies
+                </Link>
+              </div>
             </div>
 
             <div className="portals-grid-compact">
