@@ -1,72 +1,78 @@
 /* ========================================================
-   PolicyComparePage Styling — Responsive Comparison Matrix
+   PolicyComparePage Styling — Scannable Comparison Matrix
    ======================================================== */
 
 .compare-page {
-  padding-bottom: 4rem;
+  padding-bottom: 3.5rem;
 }
 
 .compare-header-box {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 2rem;
-  margin: 1.5rem 0 2rem;
+  padding: 1.5rem;
+  margin: 1.5rem 0 1.5rem;
   box-shadow: var(--shadow-sm);
 }
 
 .compare-title-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
   flex-wrap: wrap;
 }
 
 .compare-title {
-  font-size: 1.85rem;
+  font-size: 1.65rem;
   font-weight: 800;
   color: var(--text-main);
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.25rem;
 }
 
 .compare-subtitle {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: var(--text-muted);
-  max-width: 650px;
-  line-height: 1.55;
   margin: 0;
+}
+
+.compare-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
 }
 
 .compare-category-tabs {
   display: flex;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
 }
 
 .category-tab-btn {
-  padding: 0.65rem 1.25rem;
+  padding: 0.5rem 1rem;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
   background-color: var(--bg-subtle);
   color: var(--text-body);
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 
 .category-tab-btn.active-health {
-  background-color: #0284c7;
-  border-color: #0284c7;
+  background-color: var(--health-accent);
+  border-color: var(--health-accent);
   color: #ffffff;
 }
 
 .category-tab-btn.active-agri {
-  background-color: #16a34a;
-  border-color: #16a34a;
+  background-color: var(--agri-accent);
+  border-color: var(--agri-accent);
   color: #ffffff;
 }
 
@@ -74,29 +80,29 @@
 .policy-picker-strip {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  padding-top: 1.25rem;
+  gap: 0.55rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--border-color);
   flex-wrap: wrap;
 }
 
 .picker-label {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin-right: 0.5rem;
+  margin-right: 0.35rem;
 }
 
 .policy-chip-checkbox {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.85rem;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
   border-radius: var(--radius-full);
   background-color: #ffffff;
   border: 1px solid var(--border-color);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-body);
   cursor: pointer;
@@ -120,7 +126,14 @@
   cursor: pointer;
 }
 
-/* Comparison Matrix Table */
+.compare-loading-bar {
+  text-align: center;
+  padding: 0.75rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+/* Matrix Table */
 .matrix-container {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -135,100 +148,126 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .matrix-row-header th {
-  background-color: #f8fafc;
-  padding: 1.25rem 1rem;
+  background-color: var(--bg-page);
+  padding: 1rem;
   border-bottom: 2px solid var(--border-color);
   vertical-align: top;
   text-align: left;
 }
 
 .matrix-th-label {
-  min-width: 200px;
+  min-width: 185px;
   position: sticky;
   left: 0;
-  background-color: #f8fafc !important;
+  background-color: var(--bg-page) !important;
   z-index: 4;
   border-right: 2px solid var(--border-color);
-  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.04);
-  font-size: 0.82rem;
+  box-shadow: 2px 0 4px rgba(15, 23, 42, 0.04);
+  font-size: 0.78rem;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .matrix-th-policy {
-  min-width: 260px;
+  min-width: 230px;
   border-right: 1px solid var(--border-color);
+}
+
+.matrix-th-policy:last-child {
+  border-right: none;
 }
 
 .policy-col-header {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.3rem;
+}
+
+.col-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .matrix-policy-title {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 800;
   color: var(--text-main);
-  margin: 0.25rem 0 0;
+  margin: 0.2rem 0 0;
   line-height: 1.3;
 }
 
 .matrix-policy-provider {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
 }
 
+.col-header-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+  flex-wrap: wrap;
+}
+
 .btn-remove-col {
-  align-self: flex-start;
-  margin-top: 0.4rem;
-  background: none;
-  border: none;
-  color: #dc2626;
-  font-size: 0.78rem;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xs);
+  color: var(--danger-color);
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
-  padding: 0;
+  padding: 0.15rem 0.4rem;
 }
 
 .btn-remove-col:hover {
-  text-decoration: underline;
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
 }
 
-/* Matrix Table Rows */
-.compare-matrix-table tbody tr {
-  transition: background-color var(--transition-fast);
+/* Rows */
+.matrix-tr:hover {
+  background-color: var(--bg-page);
 }
 
-.compare-matrix-table tbody tr:hover {
-  background-color: #f8fafc;
+.matrix-tr:hover .matrix-td-label {
+  background-color: var(--bg-page);
 }
 
-.compare-matrix-table tbody tr:hover .matrix-row-label {
-  background-color: #f8fafc;
-}
-
-.matrix-row-label {
-  padding: 1rem;
-  font-weight: 700;
-  color: var(--text-main);
+.matrix-td-label {
+  padding: 0.9rem 1rem;
   border-bottom: 1px solid var(--border-color);
   border-right: 2px solid var(--border-color);
   background-color: #ffffff;
   position: sticky;
   left: 0;
   z-index: 3;
-  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.04);
+  box-shadow: 2px 0 4px rgba(15, 23, 42, 0.04);
   vertical-align: top;
-  font-size: 0.86rem;
 }
 
-.matrix-td-value {
-  padding: 1rem;
+.field-label-main {
+  display: block;
+  font-weight: 700;
+  color: var(--text-main);
+  font-size: 0.85rem;
+}
+
+.matrix-field-note {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+  line-height: 1.35;
+}
+
+.matrix-td-val {
+  padding: 0.9rem 1rem;
   border-bottom: 1px solid var(--border-color);
   border-right: 1px solid var(--border-color);
   color: var(--text-body);
@@ -236,23 +275,84 @@
   vertical-align: top;
 }
 
-.matrix-td-value:last-child {
+.matrix-td-val:last-child {
   border-right: none;
 }
 
-/* Responsive */
+.matrix-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+}
+
+.val-muted {
+  color: var(--text-light);
+  font-style: italic;
+}
+
+.compare-empty-box {
+  background: var(--bg-card);
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.compare-empty-box h3 {
+  font-size: 1.2rem;
+  margin-bottom: 0.4rem;
+}
+
+.compare-empty-box p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Disclaimer Box */
+.compare-disclaimer-footer {
+  margin-top: 1.25rem;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.15rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.disclaimer-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.disclaimer-details-list {
+  margin: 0.65rem 0 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  line-height: 1.45;
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.65rem;
+}
+
 @media (max-width: 768px) {
   .compare-title {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
   }
 
   .matrix-th-label,
-  .matrix-row-label {
-    min-width: 150px;
-    font-size: 0.82rem;
+  .matrix-td-label {
+    min-width: 140px;
+    font-size: 0.8rem;
   }
 
   .matrix-th-policy {
-    min-width: 220px;
+    min-width: 195px;
   }
 }

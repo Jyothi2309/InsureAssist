@@ -11,31 +11,32 @@
 
 /* Page Hero Common Header */
 .page-hero {
-  padding: 3.5rem 0 2.5rem;
+  padding: 2rem 0 1.75rem;
   background: linear-gradient(180deg, #ffffff 0%, var(--bg-page) 100%);
   border-bottom: 1px solid var(--border-color);
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 .page-hero-title {
-  font-size: 2.35rem;
+  font-size: 1.95rem;
   font-weight: 800;
   color: var(--text-main);
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.45rem;
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
 .page-hero-desc {
-  font-size: 1.12rem;
+  font-size: 1rem;
   color: var(--text-muted);
-  max-width: 780px;
-  line-height: 1.6;
+  max-width: 680px;
+  line-height: 1.5;
+  margin: 0;
 }
 
 /* Reusable Section Headers */
 .section-header {
-  margin-bottom: 2.75rem;
+  margin-bottom: 1.75rem;
 }
 
 .section-header.text-center {
@@ -43,22 +44,22 @@
 }
 
 .section-subtitle-tag {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
 .section-title {
-  font-size: 2.15rem;
+  font-size: 1.75rem;
   font-weight: 800;
   color: var(--text-main);
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.45rem;
   letter-spacing: -0.02em;
 }
 
 .section-desc {
-  font-size: 1.05rem;
+  font-size: 0.96rem;
   color: var(--text-muted);
-  max-width: 680px;
-  line-height: 1.6;
+  max-width: 620px;
+  line-height: 1.5;
 }
 
 .section-header.text-center .section-desc {

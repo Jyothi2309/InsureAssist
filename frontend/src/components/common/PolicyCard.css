@@ -223,6 +223,44 @@
   flex-shrink: 0;
 }
 
+/* Scannable Spec Chip & Expandable Benefits */
+.policy-spec-chip-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+
+.policy-spec-chip {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-body);
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.22rem 0.55rem;
+}
+
+.card-disclosure-block {
+  margin-bottom: 0.85rem;
+}
+
+.card-highlights-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0.65rem 0.75rem;
+  background-color: var(--bg-page);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.79rem;
+  color: var(--text-body);
+  line-height: 1.4;
+}
+
 /* Card Actions Footer */
 .policy-card-footer {
   border-top: 1px solid var(--border-color);

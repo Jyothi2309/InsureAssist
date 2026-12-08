@@ -72,7 +72,7 @@ export default function Navbar() {
           </div>
           <div className="brand-text-group">
             <span className="brand-title">InsureAssist</span>
-            <span className="brand-tagline">Understand Insurance. Make Confident Decisions.</span>
+            <span className="brand-tagline">Health &amp; Crop Insurance Guidance</span>
           </div>
         </Link>
 
@@ -120,14 +120,14 @@ export default function Navbar() {
               className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
               onClick={closeMobileMenu}
             >
-              <span>Health Insurance</span>
+              <span>Health</span>
             </NavLink>
             <NavLink
               to="/agriculture"
               className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
               onClick={closeMobileMenu}
             >
-              <span>Agricultural Insurance</span>
+              <span>Agriculture</span>
             </NavLink>
             <NavLink
               to="/compare"
@@ -151,7 +151,7 @@ export default function Navbar() {
                   className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
                   onClick={closeMobileMenu}
                 >
-                  <span>My Policies</span>
+                  <span>Profile &amp; Policies</span>
                 </NavLink>
               </>
             )}

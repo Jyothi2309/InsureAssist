@@ -92,7 +92,7 @@ export default function Footer() {
             </div>
           </div>
           <p className="footer-desc">
-            Independent guidance platform dedicated to simplifying health and agricultural insurance terms, demystifying waiting periods and exclusions, and providing step-by-step checklists for Indian families and farming communities.
+            Independent insurance discovery, comparison, and claim-preparation guidance for Indian households and farmers.
           </p>
         </div>
 

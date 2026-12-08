@@ -17,9 +17,10 @@ export default function PolicyDetailPage() {
   const [error, setError] = useState(null);
 
   // Tab State: 'scope' | 'exclusions' | 'guidance' | 'eligibility'
-  const [activeTab, setActiveTab] = useState(
-    window.location.hash === '#eligibility' ? 'eligibility' : 'scope'
-  );
+  const isEligHash =
+    window.location.hash === '#eligibility' || window.location.hash === '#eligibility-calculator';
+  const [activeTab, setActiveTab] = useState(isEligHash ? 'eligibility' : 'scope');
+  const [openGuidanceAccordion, setOpenGuidanceAccordion] = useState('docs');
 
   // Policy Selection State
   const [isSelecting, setIsSelecting] = useState(false);
@@ -42,7 +43,7 @@ export default function PolicyDetailPage() {
   const [assessmentError, setAssessmentError] = useState(null);
 
   useEffect(() => {
-    if (window.location.hash === '#eligibility') {
+    if (window.location.hash === '#eligibility' || window.location.hash === '#eligibility-calculator') {
       setActiveTab('eligibility');
     }
   }, [window.location.hash]);
@@ -539,29 +540,53 @@ export default function PolicyDetailPage() {
 
               {policy.requiredDocuments && policy.requiredDocuments.length > 0 && (
                 <div className="detail-section-card">
-                  <h2 className="detail-section-heading">Required Documents Checklist</h2>
-                  <ul className="detail-doc-list">
-                    {policy.requiredDocuments.map((doc, idx) => (
-                      <li key={idx} className="detail-list-item">
-                        <span className="detail-icon-doc">📄</span>
-                        <span>{doc}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <button
+                    type="button"
+                    className="detail-accordion-trigger"
+                    onClick={() => setOpenGuidanceAccordion(openGuidanceAccordion === 'docs' ? null : 'docs')}
+                    aria-expanded={openGuidanceAccordion === 'docs'}
+                  >
+                    <h2 className="detail-section-heading" style={{ margin: 0 }}>
+                      📄 Required Documents Checklist ({policy.requiredDocuments.length})
+                    </h2>
+                    <span>{openGuidanceAccordion === 'docs' ? '▲' : '▼'}</span>
+                  </button>
+                  {openGuidanceAccordion === 'docs' && (
+                    <ul className="detail-doc-list" style={{ marginTop: '1rem' }}>
+                      {policy.requiredDocuments.map((doc, idx) => (
+                        <li key={idx} className="detail-list-item">
+                          <span className="detail-icon-doc">✓</span>
+                          <span>{doc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               )}
 
               {policy.procedureSteps && policy.procedureSteps.length > 0 && (
                 <div className="detail-section-card">
-                  <h2 className="detail-section-heading">How to Enroll & Claim Step-by-Step</h2>
-                  <div className="procedure-steps-list">
-                    {policy.procedureSteps.map((step, idx) => (
-                      <div key={idx} className="step-card">
-                        <div className="step-number-circle">{idx + 1}</div>
-                        <div className="step-text">{step}</div>
-                      </div>
-                    ))}
-                  </div>
+                  <button
+                    type="button"
+                    className="detail-accordion-trigger"
+                    onClick={() => setOpenGuidanceAccordion(openGuidanceAccordion === 'steps' ? null : 'steps')}
+                    aria-expanded={openGuidanceAccordion === 'steps'}
+                  >
+                    <h2 className="detail-section-heading" style={{ margin: 0 }}>
+                      👣 Application &amp; Claim Steps ({policy.procedureSteps.length})
+                    </h2>
+                    <span>{openGuidanceAccordion === 'steps' ? '▲' : '▼'}</span>
+                  </button>
+                  {openGuidanceAccordion === 'steps' && (
+                    <div className="procedure-steps-list" style={{ marginTop: '1rem' }}>
+                      {policy.procedureSteps.map((step, idx) => (
+                        <div key={idx} className="step-card">
+                          <div className="step-number-circle">{idx + 1}</div>
+                          <div className="step-text">{step}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 

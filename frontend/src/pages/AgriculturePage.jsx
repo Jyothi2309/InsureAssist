@@ -87,6 +87,10 @@ export default function AgriculturePage() {
         reasons.push('Broadest national protection against yield loss, prevented sowing, and post-harvest perils.');
       }
 
+      if (reasons.length === 0) {
+        reasons.push('Verified agricultural scheme available for seasonal comparison.');
+      }
+
       return {
         ...p,
         matchScore: score,
@@ -113,28 +117,33 @@ export default function AgriculturePage() {
           </p>
 
           {/* User Path Selector (Dual Path) */}
-          <div className="discovery-path-toggle" role="tablist" aria-label="Discovery paths">
-            <button
-              type="button"
-              className={`path-tab-btn ${activePath === 'browse' ? 'active' : ''}`}
-              onClick={() => setActivePath('browse')}
-              role="tab"
-              aria-selected={activePath === 'browse'}
-            >
-              📋 Browse All Schemes ({agriculturePolicies.length})
-            </button>
-            <button
-              type="button"
-              className={`path-tab-btn ${activePath === 'find' ? 'active' : ''}`}
-              onClick={() => {
-                setActivePath('find');
-                if (!hasEvaluated) setHasEvaluated(true);
-              }}
-              role="tab"
-              aria-selected={activePath === 'find'}
-            >
-              ⚡ Find Suitable Schemes
-            </button>
+          <div className="discovery-path-bar">
+            <div className="discovery-path-toggle" role="tablist" aria-label="Discovery paths">
+              <button
+                type="button"
+                className={`path-tab-btn ${activePath === 'browse' ? 'active' : ''}`}
+                onClick={() => setActivePath('browse')}
+                role="tab"
+                aria-selected={activePath === 'browse'}
+              >
+                📋 Browse All ({agriculturePolicies.length})
+              </button>
+              <button
+                type="button"
+                className={`path-tab-btn ${activePath === 'find' ? 'active' : ''}`}
+                onClick={() => {
+                  setActivePath('find');
+                  if (!hasEvaluated) setHasEvaluated(true);
+                }}
+                role="tab"
+                aria-selected={activePath === 'find'}
+              >
+                ⚡ Find Suitable Match
+              </button>
+            </div>
+            <Link to="/compare?category=agriculture" className="btn btn-outline btn-sm">
+              ⚖️ Compare Matrix →
+            </Link>
           </div>
         </div>
       </section>

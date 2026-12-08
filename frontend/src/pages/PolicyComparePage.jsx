@@ -1,9 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { healthPolicies, agriculturePolicies } from '../data/policiesData';
 import './PolicyComparePage.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+const CORE_HEALTH_KEYS = new Set([
+  'providerName',
+  'coverageAmount',
+  'premium',
+  'waitingPeriod',
+  'roomRentCap',
+  'coPayment',
+]);
+
+const CORE_AGRI_KEYS = new Set([
+  'providerName',
+  'coverageAmount',
+  'premium',
+  'subsidyShare',
+  'intimationWindow',
+  'payoutMechanism',
+]);
 
 export default function PolicyComparePage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -26,7 +44,8 @@ export default function PolicyComparePage() {
 
   const [comparisonData, setComparisonData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState(null);
+  const [showExtendedDetails, setShowExtendedDetails] = useState(false);
+  const [showDisclaimers, setShowDisclaimers] = useState(false);
 
   // 1. Fetch available policies for active category
   useEffect(() => {
@@ -58,14 +77,11 @@ export default function PolicyComparePage() {
       }
 
       setLoading(true);
-      setErrorMessage(null);
 
       try {
         const res = await fetch(`${API_BASE}/api/catalogue/compare`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ policyIds: selectedIds }),
         });
 
@@ -73,15 +89,10 @@ export default function PolicyComparePage() {
           const data = await res.json();
           setComparisonData(data);
         } else {
-          const errData = await res.json();
-          // Fallback to client-side comparison matrix
-          const clientData = buildClientComparison(activeCategory, selectedIds);
-          setComparisonData(clientData);
+          setComparisonData(buildClientComparison(activeCategory, selectedIds));
         }
       } catch (err) {
-        // Fallback to client-side comparison
-        const clientData = buildClientComparison(activeCategory, selectedIds);
-        setComparisonData(clientData);
+        setComparisonData(buildClientComparison(activeCategory, selectedIds));
       } finally {
         setLoading(false);
       }
@@ -89,39 +100,36 @@ export default function PolicyComparePage() {
 
     loadComparison();
 
-    // Keep URL synchronized
     setSearchParams(
       { category: activeCategory, ids: selectedIds.join(',') },
       { replace: true }
     );
   }, [selectedIds, activeCategory]);
 
-  // Category Switcher
   const handleCategorySwitch = (cat) => {
     if (cat === activeCategory) return;
     setActiveCategory(cat);
+    setShowExtendedDetails(false);
     const defaultIds = cat === 'health' ? ['pmjay', 'arogya-sanjeevani'] : ['pmfby', 'rwbcis'];
     setSelectedIds(defaultIds);
   };
 
-  // Toggle Policy Selection
   const togglePolicySelection = (policyId) => {
     if (selectedIds.includes(policyId)) {
       if (selectedIds.length <= 2) {
-        alert('You need at least 2 policies to maintain a side-by-side comparison.');
+        alert('Select at least 2 policies to maintain a side-by-side comparison.');
         return;
       }
       setSelectedIds(selectedIds.filter((id) => id !== policyId));
     } else {
       if (selectedIds.length >= 4) {
-        alert('You can compare a maximum of 4 policies simultaneously.');
+        alert('You can compare up to 4 policies simultaneously.');
         return;
       }
       setSelectedIds([...selectedIds, policyId]);
     }
   };
 
-  // Client-side comparison builder fallback
   const buildClientComparison = (cat, ids) => {
     const pool = cat === 'health' ? healthPolicies : agriculturePolicies;
     const policies = pool
@@ -135,42 +143,30 @@ export default function PolicyComparePage() {
     let comparisonFields = [];
     if (cat === 'health') {
       comparisonFields = [
-        { key: 'providerName', label: 'Insurance Provider / Authority' },
-        { key: 'coverageAmount', label: 'Sum Insured / Annual Coverage' },
-        {
-          key: 'premium',
-          label: 'Premium Terms',
-          note: 'Retail premiums vary by age and city tier. Formal quotation required.',
-        },
-        {
-          key: 'estimatedMonthlyBudgeting',
-          label: 'Estimated Monthly Budgeting Equivalent',
-          note: 'Estimated monthly figure for personal budgeting only; paid annually.',
-        },
-        { key: 'waitingPeriod', label: 'Pre-Existing Disease Waiting Period' },
-        { key: 'roomRentCap', label: 'Room Rent / ICU Room Limit' },
-        { key: 'coPayment', label: 'Mandatory Co-Payment' },
-        { key: 'cashlessNetwork', label: 'Hospital Network Availability' },
-        { key: 'keyFeatures', label: 'Major Benefits', isList: true },
-        { key: 'exclusions', label: 'Important Exclusions', isList: true },
+        { key: 'providerName', label: 'Provider / Authority' },
+        { key: 'coverageAmount', label: 'Coverage Limit' },
+        { key: 'premium', label: 'Indicative Premium', note: 'Varies by age & city tier.' },
+        { key: 'waitingPeriod', label: 'Waiting Period' },
+        { key: 'roomRentCap', label: 'Room Rent Limit' },
+        { key: 'coPayment', label: 'Co-Payment' },
+        { key: 'cashlessNetwork', label: 'Hospital Network' },
+        { key: 'estimatedMonthlyBudgeting', label: 'Monthly Equivalent', note: 'Budgeting estimate only; paid annually.' },
+        { key: 'keyFeatures', label: 'Covered Benefits', isList: true },
+        { key: 'exclusions', label: 'Exclusions', isList: true },
         { key: 'requiredDocuments', label: 'Required Documents', isList: true },
       ];
     } else {
       comparisonFields = [
-        { key: 'providerName', label: 'Implementing Authority / Insurer' },
-        { key: 'coverageAmount', label: 'Coverage Calculation Basis' },
-        {
-          key: 'premium',
-          label: 'Farmer Premium Contribution',
-          note: 'Statutorily subsidized. Central & State Govts contribute balance premium.',
-        },
-        { key: 'subsidyShare', label: 'Government Subsidy Share' },
-        { key: 'targetBeneficiary', label: 'Eligible Farmer Categories' },
-        { key: 'intimationWindow', label: 'Loss Intimation Window' },
-        { key: 'payoutMechanism', label: 'Settlement & Payout Mechanism' },
-        { key: 'keyFeatures', label: 'Key Risk Protections', isList: true },
-        { key: 'exclusions', label: 'Standard Exclusions', isList: true },
-        { key: 'requiredDocuments', label: 'Mandatory Documentation', isList: true },
+        { key: 'providerName', label: 'Authority / Insurer' },
+        { key: 'coverageAmount', label: 'Coverage Basis' },
+        { key: 'premium', label: 'Farmer Contribution', note: 'Subsidized by Central & State Govts.' },
+        { key: 'subsidyShare', label: 'Govt Subsidy Share' },
+        { key: 'intimationWindow', label: 'Loss Alert Window' },
+        { key: 'payoutMechanism', label: 'Settlement Mode' },
+        { key: 'targetBeneficiary', label: 'Eligible Farmers' },
+        { key: 'keyFeatures', label: 'Key Protections', isList: true },
+        { key: 'exclusions', label: 'Exclusions', isList: true },
+        { key: 'requiredDocuments', label: 'Required Documents', isList: true },
       ];
     }
 
@@ -179,55 +175,66 @@ export default function PolicyComparePage() {
 
   const isHealth = activeCategory === 'health';
 
+  // Progressive disclosure: show only essential rows first unless user toggles full breakdown
+  const visibleFields = useMemo(() => {
+    const fields = comparisonData?.comparisonFields || [];
+    if (showExtendedDetails) return fields;
+    const coreSet = isHealth ? CORE_HEALTH_KEYS : CORE_AGRI_KEYS;
+    return fields.filter((f) => coreSet.has(f.key));
+  }, [comparisonData, showExtendedDetails, isHealth]);
+
   return (
     <div className="compare-page">
       <div className="container">
-        {/* Header Box */}
+        {/* Compact Header & Controls */}
         <div className="compare-header-box">
           <div className="compare-title-row">
             <div>
               <h1 className="compare-title">⚖️ Side-by-Side Policy Comparison</h1>
               <p className="compare-subtitle">
-                Compare verified policy frameworks, transparent coverage terms, waiting periods, and exclusions to make informed insurance decisions.
+                Compare verified terms across 2 to 4 schemes within the same sector.
               </p>
             </div>
-            <Link
-              to={isHealth ? '/health' : '/agriculture'}
-              className="btn btn-outline btn-sm"
-            >
-              Browse All {isHealth ? 'Health' : 'Crop'} Policies →
+            <Link to={isHealth ? '/health' : '/agriculture'} className="btn btn-outline btn-sm">
+              Browse {isHealth ? 'Health' : 'Crop'} Catalogue →
             </Link>
           </div>
 
-          {/* Category Switcher Tabs */}
-          <div className="compare-category-tabs">
+          <div className="compare-controls-row">
+            <div className="compare-category-tabs">
+              <button
+                type="button"
+                className={`category-tab-btn ${isHealth ? 'active-health' : ''}`}
+                onClick={() => handleCategorySwitch('health')}
+              >
+                🩺 Health ({healthPolicies.length})
+              </button>
+              <button
+                type="button"
+                className={`category-tab-btn ${!isHealth ? 'active-agri' : ''}`}
+                onClick={() => handleCategorySwitch('agriculture')}
+              >
+                🌾 Agriculture ({agriculturePolicies.length})
+              </button>
+            </div>
+
             <button
               type="button"
-              className={`category-tab-btn ${isHealth ? 'active-health' : ''}`}
-              onClick={() => handleCategorySwitch('health')}
+              className={`btn btn-sm ${showExtendedDetails ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => setShowExtendedDetails((prev) => !prev)}
             >
-              🏥 Health Insurance ({healthPolicies.length} Policies)
-            </button>
-            <button
-              type="button"
-              className={`category-tab-btn ${!isHealth ? 'active-agri' : ''}`}
-              onClick={() => handleCategorySwitch('agriculture')}
-            >
-              🌾 Agricultural Insurance ({agriculturePolicies.length} Schemes)
+              {showExtendedDetails ? 'Show Core Terms Only' : '+ Show Benefits, Exclusions & Docs'}
             </button>
           </div>
 
-          {/* Policy Selector Chips */}
+          {/* Policy Picker Chips */}
           <div className="policy-picker-strip">
-            <span className="picker-label">Select to Compare (2–4):</span>
+            <span className="picker-label">Compare (2–4):</span>
             {availablePolicies.map((p) => {
               const pid = p.policyId || p.id;
               const isSelected = selectedIds.includes(pid);
               return (
-                <label
-                  key={pid}
-                  className={`policy-chip-checkbox ${isSelected ? 'selected' : ''}`}
-                >
+                <label key={pid} className={`policy-chip-checkbox ${isSelected ? 'selected' : ''}`}>
                   <input
                     type="checkbox"
                     checked={isSelected}
@@ -240,70 +247,60 @@ export default function PolicyComparePage() {
           </div>
         </div>
 
-        {/* Loading Indicator */}
         {loading && (
-          <div style={{ textAlign: 'center', padding: '2rem' }}>
-            <p style={{ color: '#64748b' }}>Updating comparison matrix...</p>
-          </div>
+          <div className="compare-loading-bar">Updating comparison matrix...</div>
         )}
 
-        {/* Comparison Matrix Table */}
+        {/* Comparison Matrix */}
         {comparisonData && comparisonData.policies && comparisonData.policies.length >= 2 ? (
           <div className="matrix-container">
             <table className="compare-matrix-table">
               <thead>
                 <tr className="matrix-row-header">
                   <th className="matrix-th-label">
-                    Comparison Attributes ({comparisonData.policies.length} Policies)
+                    Key Attributes ({comparisonData.policies.length})
                   </th>
                   {comparisonData.policies.map((p) => (
                     <th key={p.policyId || p.id} className="matrix-th-policy">
                       <div className="policy-col-header">
-                        <span className={`badge-tag ${isHealth ? 'badge-primary' : 'badge-success'}`}>
-                          {p.schemeType === 'government' ? 'Government Scheme' : 'Standard Framework'}
-                        </span>
+                        <div className="col-header-top">
+                          <span className={`badge ${isHealth ? 'badge-health' : 'badge-agri'}`}>
+                            {p.schemeType === 'government' ? 'Govt Scheme' : 'Standard'}
+                          </span>
+                          {comparisonData.policies.length > 2 && (
+                            <button
+                              type="button"
+                              className="btn-remove-col"
+                              onClick={() => togglePolicySelection(p.policyId || p.id)}
+                              title="Remove from comparison"
+                            >
+                              ✕
+                            </button>
+                          )}
+                        </div>
                         <h3 className="matrix-policy-title">{p.shortName || p.title}</h3>
                         <span className="matrix-policy-provider">
                           {p.providerName || p.officialSource?.name}
                         </span>
 
-                        <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
-                          <Link
-                            to={`/policies/${p.policyId || p.id}`}
-                            className="btn btn-outline btn-sm"
-                            style={{ padding: '0.25rem 0.55rem', fontSize: '0.78rem' }}
-                          >
-                            Full Details
+                        <div className="col-header-actions">
+                          <Link to={`/policies/${p.policyId || p.id}`} className="btn btn-outline btn-xs">
+                            Details
                           </Link>
-                          <Link
-                            to={`/policies/${p.policyId || p.id}#eligibility`}
-                            className="btn btn-primary btn-sm"
-                            style={{ padding: '0.25rem 0.55rem', fontSize: '0.78rem' }}
-                          >
-                            Check Eligibility
+                          <Link to={`/policies/${p.policyId || p.id}#eligibility`} className="btn btn-primary btn-xs">
+                            Eligibility
                           </Link>
                         </div>
-
-                        {comparisonData.policies.length > 2 && (
-                          <button
-                            type="button"
-                            className="btn-remove-col"
-                            onClick={() => togglePolicySelection(p.policyId || p.id)}
-                            title="Remove from comparison"
-                          >
-                            ✕ Remove
-                          </button>
-                        )}
                       </div>
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {comparisonData.comparisonFields.map((field) => (
+                {visibleFields.map((field) => (
                   <tr key={field.key} className="matrix-tr">
                     <td className="matrix-td-label">
-                      {field.label}
+                      <span className="field-label-main">{field.label}</span>
                       {field.note && <span className="matrix-field-note">{field.note}</span>}
                     </td>
 
@@ -319,10 +316,10 @@ export default function PolicyComparePage() {
                                 ))}
                               </ul>
                             ) : (
-                              <span style={{ color: '#94a3b8' }}>Not specified</span>
+                              <span className="val-muted">Not specified</span>
                             )
                           ) : (
-                            <span>{val || <span style={{ color: '#94a3b8' }}>Not available</span>}</span>
+                            <span>{val || <span className="val-muted">Not available</span>}</span>
                           )}
                         </td>
                       );
@@ -332,7 +329,9 @@ export default function PolicyComparePage() {
 
                 {/* Official Source Link Row */}
                 <tr className="matrix-tr">
-                  <td className="matrix-td-label">Official Portal / Prospectus</td>
+                  <td className="matrix-td-label">
+                    <span className="field-label-main">Official Portal</span>
+                  </td>
                   {comparisonData.policies.map((p) => (
                     <td key={p.policyId || p.id} className="matrix-td-val">
                       {p.officialSource?.url ? (
@@ -340,13 +339,12 @@ export default function PolicyComparePage() {
                           href={p.officialSource.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn btn-outline btn-sm"
-                          style={{ fontSize: '0.8rem' }}
+                          className="btn btn-outline btn-xs"
                         >
-                          Visit Official Portal ↗
+                          Official Site ↗
                         </a>
                       ) : (
-                        <span style={{ color: '#94a3b8' }}>Not available</span>
+                        <span className="val-muted">Not available</span>
                       )}
                     </td>
                   ))}
@@ -357,26 +355,34 @@ export default function PolicyComparePage() {
         ) : (
           !loading && (
             <div className="compare-empty-box">
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1e293b' }}>
-                Select At Least 2 Policies to Compare
-              </h3>
-              <p style={{ color: '#64748b', maxWidth: '480px' }}>
-                Choose two or more policies from the selector chips above to view an objective, side-by-side comparison of coverage terms, waiting periods, and exclusions.
-              </p>
+              <h3>Select At Least 2 Policies to Compare</h3>
+              <p>Choose two or more schemes from the selector above.</p>
             </div>
           )
         )}
 
-        {/* Disclaimer Footer */}
-        <footer className="compare-disclaimer-footer">
-          <strong>Important Guidance Disclaimers:</strong>
-          <br />
-          1. <strong>Direct Premium Quotations:</strong> For retail health insurance policies, actual payable premiums depend on individual underwriting factors including age, pre-existing health conditions, family member count, and city rating zone. An official quotation from the registered insurer is required.
-          <br />
-          2. <strong>Budgeting Equivalents:</strong> Any monthly premium figures displayed are estimated monthly equivalents provided solely for household budgeting convenience; policy contracts are executed on standard annual or seasonal cycles.
-          <br />
-          3. <strong>Independent Educational Guidance:</strong> InsureAssist is an objective awareness platform. We do not sell insurance, solicit business, or endorse individual private insurers.
-        </footer>
+        {/* Progressive Disclosure Disclaimer Footer */}
+        <div className="compare-disclaimer-footer">
+          <div className="disclaimer-summary-row">
+            <span>
+              <strong>Guidance Notice:</strong> Official quotes &amp; underwriting remain with the insurer.
+            </span>
+            <button
+              type="button"
+              className="disclosure-toggle-btn"
+              onClick={() => setShowDisclaimers((prev) => !prev)}
+            >
+              {showDisclaimers ? 'Hide Details ▲' : 'Read Full Disclaimers ▾'}
+            </button>
+          </div>
+          {showDisclaimers && (
+            <ul className="disclaimer-details-list">
+              <li><strong>Direct Premium Quotations:</strong> Retail premiums depend on age, family count, health history, and city zone.</li>
+              <li><strong>Budgeting Equivalents:</strong> Monthly figures are estimates for convenience; policies follow annual or seasonal billing.</li>
+              <li><strong>Independent Guidance:</strong> InsureAssist is an educational platform and does not sell policies or broker contracts.</li>
+            </ul>
+          )}
+        </div>
       </div>
     </div>
   );

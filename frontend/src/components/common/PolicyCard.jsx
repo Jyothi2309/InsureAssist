@@ -14,6 +14,7 @@ export default function PolicyCard({
   const navigate = useNavigate();
   const [isSelecting, setIsSelecting] = useState(false);
   const [selectFeedback, setSelectFeedback] = useState(null);
+  const [showHighlights, setShowHighlights] = useState(false);
 
   const policyKey = policy.policyId || policy.id;
   const isAlreadySelected = user?.selectedPolicies?.some((sp) => sp.policyId === policyKey);
@@ -28,7 +29,7 @@ export default function PolicyCard({
     try {
       setIsSelecting(true);
       await selectPolicy(policyKey);
-      setSelectFeedback('✓ Selected');
+      setSelectFeedback('✓ Saved');
     } catch (err) {
       setSelectFeedback('Error');
     } finally {
@@ -44,49 +45,49 @@ export default function PolicyCard({
     description,
     coverageAmount,
     premium,
+    waitingPeriod,
+    intimationWindow,
+    keyFeatures,
   } = policy;
 
   const isHealth = category === 'health';
   const isGovt = schemeType === 'government';
   const providerName = officialSource?.name || (isGovt ? 'Government of India' : 'Authorized Insurer');
-
-  // One-line concise purpose
   const oneLinePurpose = description ? description.split('.')[0] + '.' : 'Verified insurance scheme.';
+  const highlights = Array.isArray(keyFeatures) ? keyFeatures.slice(0, 3) : [];
 
   return (
     <article className={`policy-card ${isHealth ? 'policy-card-health' : 'policy-card-agri'}`}>
-      {/* 1. Header Badges & Compare Toggle */}
+      {/* 1. Top Badges & Compare Toggle */}
       <div className="policy-card-header">
         <div className="policy-badge-group">
-          <span className={`badge ${isHealth ? 'badge-health' : 'badge-agri'}`}>
-            {isHealth ? '🩺 Health' : '🌾 Agriculture'}
+          <span className={`badge ${isGovt ? 'badge-verified' : 'badge-benchmark'}`}>
+            {isGovt ? '🏛️ Govt Scheme' : '📋 Standard'}
           </span>
           {recommendationBadge && (
-            <span className={`badge ${recommendationBadge.toLowerCase().includes('strong') ? 'badge-verified' : 'badge-primary'}`}>
+            <span className={`badge ${recommendationBadge.toLowerCase().includes('strong') ? 'badge-primary' : 'badge-outline'}`}>
               ★ {recommendationBadge}
             </span>
           )}
           {eligibilityStatus && (
-            <span className="badge badge-benchmark">
-              {eligibilityStatus}
-            </span>
+            <span className="badge badge-benchmark">{eligibilityStatus}</span>
           )}
         </div>
 
         {onToggleCompare && (
-          <label className={`card-compare-label ${isSelectedForCompare ? 'is-selected' : ''}`} title="Select for side-by-side comparison">
+          <label className={`card-compare-label ${isSelectedForCompare ? 'is-selected' : ''}`} title="Compare side-by-side">
             <input
               type="checkbox"
               checked={!!isSelectedForCompare}
               onChange={() => onToggleCompare(policy.id)}
               aria-label={`Compare ${title}`}
             />
-            <span>{isSelectedForCompare ? '✓ Compared' : '+ Compare'}</span>
+            <span>{isSelectedForCompare ? '✓ Compare' : '+ Compare'}</span>
           </label>
         )}
       </div>
 
-      {/* 2. Policy Title & Provider */}
+      {/* 2. Title & Verified Provider */}
       <div className="policy-title-block">
         <h3 className="policy-card-title">
           <Link to={`/policies/${policy.id}`}>{title}</Link>
@@ -99,22 +100,52 @@ export default function PolicyCard({
         </p>
       </div>
 
-      {/* 3. One-line Purpose */}
+      {/* 3. One-Line Purpose */}
       <p className="policy-card-desc">{oneLinePurpose}</p>
 
-      {/* 4. Essential Highlights (Coverage & Premium) */}
+      {/* 4. Scannable Key Specs */}
       <div className="policy-metrics-strip">
         <div className="metric-col">
           <span className="metric-label">Coverage</span>
-          <span className="metric-value metric-coverage">{coverageAmount || 'Standard Limit'}</span>
+          <span className="metric-value metric-coverage">{coverageAmount || 'Standard'}</span>
         </div>
         <div className="metric-col">
-          <span className="metric-label">{isHealth ? 'Premium' : 'Contribution'}</span>
+          <span className="metric-label">{isHealth ? 'Premium' : 'Farmer Share'}</span>
           <span className="metric-value metric-premium">{premium || 'Subsidized'}</span>
         </div>
       </div>
 
-      {/* 5. Compact Actions Footer */}
+      <div className="policy-spec-chip-row">
+        <span className="policy-spec-chip">
+          {isHealth
+            ? `⏳ Wait: ${waitingPeriod || 'Standard'}`
+            : `⏱️ Loss Alert: ${intimationWindow || '72 Hours'}`}
+        </span>
+      </div>
+
+      {/* 5. Progressive Disclosure: Expandable Highlights */}
+      {highlights.length > 0 && (
+        <div className="card-disclosure-block">
+          <button
+            type="button"
+            className="disclosure-toggle-btn"
+            onClick={() => setShowHighlights((prev) => !prev)}
+            aria-expanded={showHighlights}
+          >
+            <span>{showHighlights ? 'Hide Key Benefits ▲' : `Key Benefits (${highlights.length}) ▾`}</span>
+          </button>
+
+          {showHighlights && (
+            <ul className="card-highlights-list">
+              {highlights.map((feat, idx) => (
+                <li key={idx}>✓ {feat}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {/* 6. Clean Footer Actions */}
       <div className="policy-card-footer">
         <div className="card-actions-row">
           <Link
@@ -125,8 +156,8 @@ export default function PolicyCard({
           </Link>
 
           {user && (
-            isAlreadySelected || selectFeedback === '✓ Selected' ? (
-              <span className="badge badge-verified card-saved-pill" title="Saved to your dashboard selected list">
+            isAlreadySelected || selectFeedback === '✓ Saved' ? (
+              <span className="badge badge-verified card-saved-pill" title="Saved to dashboard">
                 ✓ Saved
               </span>
             ) : (
@@ -135,9 +166,9 @@ export default function PolicyCard({
                 className="btn btn-outline btn-sm card-btn-select"
                 onClick={handleQuickSelect}
                 disabled={isSelecting}
-                title="Save to your exploratory dashboard"
+                title="Save to your dashboard"
               >
-                {isSelecting ? '...' : '+ Select'}
+                {isSelecting ? '...' : '+ Save'}
               </button>
             )
           )}

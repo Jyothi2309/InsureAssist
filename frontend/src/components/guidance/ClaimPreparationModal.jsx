@@ -3,15 +3,15 @@ import { useAuth } from '../../context/AuthContext';
 import './GuidanceModals.css';
 
 const CLAIM_STATUS_STAGES = [
-  { key: 'not_started', label: '1. Not Started' },
-  { key: 'guidance_reviewed', label: '2. Guidance Reviewed' },
-  { key: 'checklist_reviewed', label: '3. Checklist Checked' },
-  { key: 'preparation_in_progress', label: '4. In Progress' },
-  { key: 'ready_to_approach_insurer', label: '5. Ready to Approach Insurer' },
+  { key: 'not_started', label: '1. Start' },
+  { key: 'guidance_reviewed', label: '2. Reviewed' },
+  { key: 'checklist_reviewed', label: '3. Checklist' },
+  { key: 'preparation_in_progress', label: '4. Preparing' },
+  { key: 'ready_to_approach_insurer', label: '5. Ready' },
 ];
 
 export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpdated }) {
-  const { user, getClaimGuidance, updateClaimProgress } = useAuth();
+  const { getClaimGuidance, updateClaimProgress } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -19,13 +19,10 @@ export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpd
   const [error, setError] = useState(null);
   const [feedback, setFeedback] = useState(null);
 
-  // Situation Selection State: true if user is currently choosing situation
   const [isSelectingSituation, setIsSelectingSituation] = useState(false);
-
-  // Active pathway / situation
   const [activePathway, setActivePathway] = useState('');
+  const [activeSubTab, setActiveSubTab] = useState('checklist'); // 'checklist' | 'steps' | 'context'
 
-  // Editable claim preparation state
   const [currentStatus, setCurrentStatus] = useState('guidance_reviewed');
   const [completedChecklist, setCompletedChecklist] = useState([]);
   const [incidentDate, setIncidentDate] = useState('');
@@ -49,7 +46,6 @@ export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpd
             setIsSelectingSituation(false);
           } else if (pathways.length > 0) {
             setActivePathway(pathways[0].pathwayId);
-            // If user hasn't previously saved a situation, present situation selection step first
             if (!result.userClaimProgress?.status || result.userClaimProgress?.status === 'not_started') {
               setIsSelectingSituation(true);
             }
@@ -77,10 +73,7 @@ export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpd
       }
     }
 
-    if (existingPolicyId) {
-      loadClaimGuidance();
-    }
-
+    if (existingPolicyId) loadClaimGuidance();
     return () => {
       isMounted = false;
     };
@@ -106,9 +99,13 @@ export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpd
         claimType: activePathway,
         completedChecklist,
         incidentDate: incidentDate || null,
-        notes: notes ? `${facilityOrSurveyNo ? `[Location/Desk: ${facilityOrSurveyNo}] ` : ''}${notes}` : facilityOrSurveyNo ? `Location/Desk: ${facilityOrSurveyNo}` : '',
+        notes: notes
+          ? `${facilityOrSurveyNo ? `[Location/Desk: ${facilityOrSurveyNo}] ` : ''}${notes}`
+          : facilityOrSurveyNo
+          ? `Location/Desk: ${facilityOrSurveyNo}`
+          : '',
       });
-      setFeedback({ type: 'success', text: 'Claim preparation progress and checklist saved successfully!' });
+      setFeedback({ type: 'success', text: 'Claim preparation progress saved.' });
       if (onUpdated) onUpdated();
     } catch (err) {
       setFeedback({ type: 'error', text: err.message || 'Failed to save claim progress.' });
@@ -117,7 +114,6 @@ export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpd
     }
   };
 
-  // Helper to calculate timeline compliance for incident date
   const calculateTimelineCheck = (dateStr, category, pathwayId) => {
     if (!dateStr) return null;
     const date = new Date(dateStr);
@@ -128,25 +124,21 @@ export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpd
       if (diffHours <= 72) {
         return {
           type: 'valid',
-          text: `✓ Within Statutory 72-Hour Window (${Math.floor(diffHours)} hours elapsed). Intimate immediately to secure surveyor inspection.`,
-        };
-      } else {
-        return {
-          type: 'warning',
-          text: `⚠️ Over 72 Hours Elapsed (${Math.floor(diffHours / 24)} days ago). Statutory rules require intimation within 72 hours. File immediately with justification.`,
+          text: `✓ Within 72-Hour Window (${Math.floor(diffHours)}h elapsed). Report immediately.`,
         };
       }
+      return {
+        type: 'warning',
+        text: `⚠️ Over 72 Hours (${Math.floor(diffHours / 24)}d ago). File immediately with written justification.`,
+      };
     }
 
-    if (category === 'health' && pathwayId === 'cashless') {
-      if (diffHours <= 24) {
-        return {
-          type: 'valid',
-          text: `✓ Emergency Admission: Notify hospital TPA desk within 24 hours of hospital admission.`,
-        };
-      }
+    if (category === 'health' && pathwayId === 'cashless' && diffHours <= 24) {
+      return {
+        type: 'valid',
+        text: '✓ Notify hospital TPA desk within 24 hours of emergency admission.',
+      };
     }
-
     return null;
   };
 
@@ -154,9 +146,9 @@ export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpd
     return (
       <div className="guidance-modal-backdrop" onClick={onClose}>
         <div className="guidance-modal" onClick={(e) => e.stopPropagation()}>
-          <div className="guidance-modal-body" style={{ padding: '3rem', textAlign: 'center' }}>
+          <div className="guidance-modal-body" style={{ padding: '2.5rem', textAlign: 'center' }}>
             <div className="dashboard-spinner" style={{ margin: '0 auto 1rem' }}></div>
-            <h4>Loading Claim Preparation Dossier...</h4>
+            <h4>Loading Claim Guidance...</h4>
           </div>
         </div>
       </div>
@@ -168,7 +160,7 @@ export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpd
       <div className="guidance-modal-backdrop" onClick={onClose}>
         <div className="guidance-modal" onClick={(e) => e.stopPropagation()}>
           <div className="guidance-modal-header">
-            <h3 className="guidance-modal-title">Claim Preparation Guidance</h3>
+            <h3 className="guidance-modal-title">Claim Preparation</h3>
             <button className="guidance-modal-close" onClick={onClose} aria-label="Close modal">×</button>
           </div>
           <div className="guidance-modal-body">
@@ -190,26 +182,25 @@ export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpd
   const pathways = claimGuidance?.pathways || [];
   const selectedPathwayObj = pathways.find((p) => p.pathwayId === activePathway) || pathways[0];
   const timelineCheck = calculateTimelineCheck(incidentDate, category, activePathway);
+  const checklistTotal = selectedPathwayObj?.checklist?.length || 0;
 
   return (
     <div className="guidance-modal-backdrop" onClick={onClose}>
       <div className="guidance-modal" onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
         <div className="guidance-modal-header">
           <div>
             <div className="guidance-header-meta">
               <span className={`badge badge-${category}`}>
-                {isHealth ? '🩺 Health Insurance' : '🌾 Agricultural Insurance'}
+                {isHealth ? '🩺 Health' : '🌾 Agriculture'}
               </span>
-              <span className="badge badge-outline">Personalised Claim Preparation</span>
+              <span className="badge badge-outline">Claim Preparation</span>
             </div>
             <h3 className="guidance-modal-title">{policyName}</h3>
-            <p className="guidance-modal-subtitle">Insurer / Authority: {insuranceCompany}</p>
+            <p className="guidance-modal-subtitle">{insuranceCompany}</p>
           </div>
           <button className="guidance-modal-close" onClick={onClose} aria-label="Close modal">×</button>
         </div>
 
-        {/* Body */}
         <div className="guidance-modal-body">
           {feedback && (
             <div className={`guidance-alert alert-${feedback.type === 'success' ? 'green' : 'red'}`}>
@@ -217,14 +208,13 @@ export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpd
             </div>
           )}
 
-          {/* STEP 1: SITUATION & CLAIM NEED INQUIRY */}
           {isSelectingSituation ? (
             <div className="intent-gate-container">
               <div className="intent-gate-header">
                 <span className="intent-icon">🛡️</span>
-                <h4 className="intent-title">What is your claim situation?</h4>
+                <h4 className="intent-title">Select Your Claim Situation</h4>
                 <p className="intent-desc">
-                  InsureAssist personalises claim checklists, statutory deadlines, and submission workflows based on your exact medical or agricultural event. Select the option that best describes your need.
+                  Choose the scenario that matches your event to load the exact checklist and deadlines.
                 </p>
               </div>
 
@@ -264,17 +254,16 @@ export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpd
                   className="btn btn-primary btn-sm"
                   onClick={() => setIsSelectingSituation(false)}
                 >
-                  Continue with Selected Situation →
+                  Continue →
                 </button>
               </div>
             </div>
           ) : (
-            /* STEP 2 & 3: PERSONALISED CLAIM PREPARATION JOURNEY */
             <>
-              {/* Active Situation Badge & Change Button */}
+              {/* Active Situation & Official Channel Strip */}
               <div className="active-situation-strip">
                 <div>
-                  <span className="situation-label">Active Claim Situation:</span>
+                  <span className="situation-label">Situation:</span>
                   <strong className="situation-name">{selectedPathwayObj?.title}</strong>
                 </div>
                 <button
@@ -282,75 +271,38 @@ export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpd
                   className="btn btn-outline btn-xs"
                   onClick={() => setIsSelectingSituation(true)}
                 >
-                  Change Situation
+                  Change
                 </button>
               </div>
 
-              {/* Time-Sensitive Statutory Notification Alert */}
+              {/* Critical Time Window Warning (Always Visible) */}
               {isHealth ? (
                 <div className="guidance-alert alert-blue">
-                  <span className="guidance-alert-title">⏱️ Hospitalization Intimation Guidelines</span>
-                  <div style={{ fontSize: '0.85rem', marginTop: '0.25rem' }}>
-                    <strong>Planned Hospitalization:</strong> {selectedPathwayObj?.notificationWindow?.planned}
-                  </div>
-                  <div style={{ fontSize: '0.85rem', marginTop: '0.15rem' }}>
-                    <strong>Emergency Admission:</strong> {selectedPathwayObj?.notificationWindow?.emergency}
-                  </div>
+                  <span className="guidance-alert-title">⏱️ Hospital Intimation Window</span>
+                  <span>
+                    <strong>Planned:</strong> {selectedPathwayObj?.notificationWindow?.planned} |{' '}
+                    <strong>Emergency:</strong> {selectedPathwayObj?.notificationWindow?.emergency}
+                  </span>
                 </div>
               ) : (
                 <div className="guidance-alert alert-amber">
                   <span className="guidance-alert-title">
                     🚨 {selectedPathwayObj?.notificationWindow?.criticalRule}
                   </span>
-                  <p style={{ margin: '0.25rem 0 0.5rem 0', fontSize: '0.86rem' }}>
-                    {selectedPathwayObj?.notificationWindow?.warning}
-                  </p>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 600 }}>
-                    <strong>Official Reporting Channels:</strong> Crop Insurance App (pmfby.gov.in), Toll-Free 14447, or local Revenue / Agriculture Officer.
-                  </div>
+                  <span>
+                    Report via{' '}
+                    <a href="https://pmfby.gov.in" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', fontWeight: 700 }}>
+                      pmfby.gov.in
+                    </a>{' '}
+                    or Toll-Free <strong>14447</strong>.
+                  </span>
                 </div>
               )}
 
-              {/* Minimum Situational Context Form */}
-              <div className="claim-context-box">
-                <h5 className="context-box-title">Event & Incident Details</h5>
-                <div className="context-fields-grid">
-                  <div>
-                    <label className="context-field-label">
-                      {isHealth ? 'Hospital Admission / Event Date:' : 'Crop Loss Occurrence Date:'}
-                    </label>
-                    <input
-                      type="date"
-                      className="context-field-input"
-                      value={incidentDate}
-                      onChange={(e) => setIncidentDate(e.target.value)}
-                    />
-                    {timelineCheck && (
-                      <span className={`timeline-hint ${timelineCheck.type}`}>
-                        {timelineCheck.text}
-                      </span>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="context-field-label">
-                      {isHealth ? 'Hospital Name / Empanelled TPA Desk:' : 'Affected Acreage / Survey (Khasra) Number:'}
-                    </label>
-                    <input
-                      type="text"
-                      className="context-field-input"
-                      placeholder={isHealth ? 'e.g. City Care Hospital, TPA Desk 3' : 'e.g. 2.5 Hectares, Khasra #142/3'}
-                      value={facilityOrSurveyNo}
-                      onChange={(e) => setFacilityOrSurveyNo(e.target.value)}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Readiness Status Selector */}
+              {/* Readiness Stage Pills */}
               <div className="guidance-tracker-box">
                 <div className="tracker-header">
-                  <span className="tracker-title">Your Claim Preparation Readiness</span>
+                  <span className="tracker-title">Preparation Readiness</span>
                   <span className={`tracker-badge status-${currentStatus}`}>
                     {CLAIM_STATUS_STAGES.find((s) => s.key === currentStatus)?.label || currentStatus}
                   </span>
@@ -369,127 +321,134 @@ export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpd
                 </div>
               </div>
 
-              {/* Situation-Specific Document Checklist */}
-              {selectedPathwayObj?.checklist?.length > 0 && (
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                    <h4 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, color: '#0f172a' }}>
-                      📑 Required Claim Document Checklist ({completedChecklist.length}/{selectedPathwayObj.checklist.length} Ready)
-                    </h4>
-                  </div>
+              {/* Progressive Disclosure Sub-Tabs */}
+              <div className="pathway-tabs" role="tablist">
+                <button
+                  type="button"
+                  className={`pathway-tab ${activeSubTab === 'checklist' ? 'active' : ''}`}
+                  onClick={() => setActiveSubTab('checklist')}
+                >
+                  📑 Documents ({completedChecklist.length}/{checklistTotal})
+                </button>
+                <button
+                  type="button"
+                  className={`pathway-tab ${activeSubTab === 'steps' ? 'active' : ''}`}
+                  onClick={() => setActiveSubTab('steps')}
+                >
+                  👣 Steps ({selectedPathwayObj?.procedureSteps?.length || 0})
+                </button>
+                <button
+                  type="button"
+                  className={`pathway-tab ${activeSubTab === 'context' ? 'active' : ''}`}
+                  onClick={() => setActiveSubTab('context')}
+                >
+                  📝 Incident &amp; Notes
+                </button>
+              </div>
 
-                  <div className="checklist-container">
-                    {selectedPathwayObj.checklist.map((item) => {
-                      const isChecked = completedChecklist.includes(item.id);
-                      return (
-                        <label key={item.id} className={`checklist-item ${isChecked ? 'checked' : ''}`}>
-                          <input
-                            type="checkbox"
-                            className="checklist-checkbox"
-                            checked={isChecked}
-                            onChange={() => handleToggleChecklist(item.id)}
-                          />
-                          <div className="checklist-content">
-                            <div className="checklist-text">
-                              <span>{item.item}</span>
-                              {item.required ? (
-                                <span className="badge-required">Mandatory</span>
-                              ) : (
-                                <span className="badge-optional">If Applicable</span>
-                              )}
-                            </div>
-                            <div className="checklist-desc">{item.desc}</div>
+              {activeSubTab === 'checklist' && selectedPathwayObj?.checklist && (
+                <div className="checklist-container">
+                  {selectedPathwayObj.checklist.map((item) => {
+                    const isChecked = completedChecklist.includes(item.id);
+                    return (
+                      <label key={item.id} className={`checklist-item ${isChecked ? 'checked' : ''}`}>
+                        <input
+                          type="checkbox"
+                          className="checklist-checkbox"
+                          checked={isChecked}
+                          onChange={() => handleToggleChecklist(item.id)}
+                        />
+                        <div className="checklist-content">
+                          <div className="checklist-text">
+                            <span>{item.item}</span>
+                            {item.required ? (
+                              <span className="badge-required">Mandatory</span>
+                            ) : (
+                              <span className="badge-optional">If Applicable</span>
+                            )}
                           </div>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Step-by-Step Procedure */}
-              {selectedPathwayObj?.procedureSteps?.length > 0 && (
-                <div>
-                  <h4 style={{ fontSize: '1rem', fontWeight: 700, margin: '0 0 0.75rem 0', color: '#0f172a' }}>
-                    👣 Steps to Follow for {selectedPathwayObj.title}
-                  </h4>
-                  <div className="procedure-timeline">
-                    {selectedPathwayObj.procedureSteps.map((step) => (
-                      <div key={step.step} className="timeline-step">
-                        <div className="timeline-number">{step.step}</div>
-                        <div className="timeline-card">
-                          <h5 className="timeline-step-title">{step.title}</h5>
-                          <p className="timeline-step-desc">{step.description}</p>
+                          <div className="checklist-desc">{item.desc}</div>
                         </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+
+              {activeSubTab === 'steps' && selectedPathwayObj?.procedureSteps && (
+                <div className="procedure-timeline">
+                  {selectedPathwayObj.procedureSteps.map((step) => (
+                    <div key={step.step} className="timeline-step">
+                      <div className="timeline-number">{step.step}</div>
+                      <div className="timeline-card">
+                        <h5 className="timeline-step-title">{step.title}</h5>
+                        <p className="timeline-step-desc">{step.description}</p>
                       </div>
-                    ))}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {activeSubTab === 'context' && (
+                <div className="tab-section-stack">
+                  <div className="claim-context-box">
+                    <div className="context-fields-grid">
+                      <div>
+                        <label className="context-field-label">
+                          {isHealth ? 'Admission / Event Date' : 'Crop Loss Date'}
+                        </label>
+                        <input
+                          type="date"
+                          className="context-field-input"
+                          value={incidentDate}
+                          onChange={(e) => setIncidentDate(e.target.value)}
+                        />
+                        {timelineCheck && (
+                          <span className={`timeline-hint ${timelineCheck.type}`}>
+                            {timelineCheck.text}
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <label className="context-field-label">
+                          {isHealth ? 'Hospital / TPA Desk' : 'Survey (Khasra) & Area'}
+                        </label>
+                        <input
+                          type="text"
+                          className="context-field-input"
+                          placeholder={isHealth ? 'e.g. City Hospital, Desk 2' : 'e.g. 2 Ha, Khasra #142'}
+                          value={facilityOrSurveyNo}
+                          onChange={(e) => setFacilityOrSurveyNo(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="context-field-label">Personal Claim / Docket Notes</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder="e.g. Docket #98124, reported via helpline 14447"
+                      maxLength={500}
+                    />
                   </div>
                 </div>
               )}
 
-              {/* Official Submission Channels & Helplines */}
-              <div className="official-claim-channels">
-                <h5 className="channels-title">Official Intimation & Claim Channels</h5>
-                <div className="channels-grid">
-                  {isHealth ? (
-                    <>
-                      <div className="channel-card primary">
-                        <span className="channel-label">Hospital TPA Helpdesk</span>
-                        <span className="channel-desc">Submit Ayushman card or policy number at the hospital network TPA admission desk.</span>
-                      </div>
-                      <div className="channel-card">
-                        <span className="channel-label">Insurer Grievance / Customer Care</span>
-                        <span className="channel-desc">Toll-free 24/7 authorization support for {insuranceCompany}.</span>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="channel-card primary">
-                        <span className="channel-label">National Crop Insurance Portal (NCIP)</span>
-                        <span className="channel-desc">Online crop loss intimation at pmfby.gov.in or official Android/iOS app.</span>
-                        <a href="https://pmfby.gov.in" target="_blank" rel="noopener noreferrer" className="channel-link">
-                          Open pmfby.gov.in ↗
-                        </a>
-                      </div>
-                      <div className="channel-card">
-                        <span className="channel-label">PMFBY Kisan Call Centre</span>
-                        <span className="channel-desc">Toll-free 14447 (Direct 72-hour Calamity Intimation).</span>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              {/* User Notes & Docket Tracking */}
-              <div>
-                <label style={{ fontSize: '0.84rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.35rem' }}>
-                  Personal Docket / Claim Reference Notes:
-                </label>
-                <input
-                  type="text"
-                  className="form-input"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="E.g. Ticket #98124, Intimated via 14447 on 12th Nov, Surveyor Mr. Sharma assigned"
-                  maxLength={500}
-                />
-              </div>
-
-              {/* Mandatory Statutory Disclaimer */}
               <p className="guidance-disclaimer-text">{disclaimer}</p>
             </>
           )}
         </div>
 
-        {/* Footer */}
         <div className="guidance-modal-footer">
           <div className="footer-left">
-            <span>Checklist state saved to your private portfolio</span>
+            <span>Preparation checklist only — insurer decides final claim</span>
           </div>
           <div className="footer-actions">
-            <button type="button" className="btn btn-outline btn-sm" onClick={onClose}>
-              Close
-            </button>
+            <button type="button" className="btn btn-outline btn-sm" onClick={onClose}>Close</button>
             {!isSelectingSituation && (
               <button
                 type="button"
@@ -497,7 +456,7 @@ export default function ClaimPreparationModal({ existingPolicyId, onClose, onUpd
                 onClick={handleSaveClaimProgress}
                 disabled={saving}
               >
-                {saving ? 'Saving...' : 'Save Claim Progress'}
+                {saving ? 'Saving...' : 'Save Progress'}
               </button>
             )}
           </div>

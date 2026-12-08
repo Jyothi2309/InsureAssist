@@ -64,31 +64,35 @@ export default function HealthPage() {
       const reasons = [];
       let badge = 'Recommended';
 
-      if (needsInput.seniorNeeded === 'yes' && p.id === 'senior-citizen-care') {
+      if (needsInput.seniorNeeded === 'yes' && p.id === 'senior-mediclaim') {
         score += 40;
         badge = 'Strong Match';
-        reasons.push('Specifically designed for seniors aged 60+ with pre-existing disease coverage.');
+        reasons.push('Specifically designed for seniors aged 60–80 with pre-existing illness cover.');
       }
 
       if (needsInput.isDeprivedOrBpl === 'yes' && p.id === 'pmjay') {
         score += 45;
         badge = 'Strong Match';
-        reasons.push('Eligible for ₹5 Lakh family floater cashless hospital care under Ayushman Bharat PM-JAY.');
+        reasons.push('₹5 Lakh cashless family floater under Ayushman Bharat PM-JAY.');
       } else if (p.id === 'pmjay' && needsInput.isDeprivedOrBpl === 'unsure') {
         score += 20;
         badge = 'Explore Fit';
-        reasons.push('Public assurance scheme—verify household SECC / Ration card criteria on PM-JAY portal.');
+        reasons.push('Verify household SECC / Ration card eligibility on the official PM-JAY portal.');
       }
 
       if (p.id === 'arogya-sanjeevani') {
         if (needsInput.budgetFocus === 'comprehensive' || needsInput.coverageTarget === 'family') {
           score += 35;
           badge = badge === 'Strong Match' ? badge : 'Strong Match';
-          reasons.push('Standard IRDAI retail health cover with regulated room-rent caps and clear exclusions.');
+          reasons.push('Standard IRDAI retail policy with transparent terms and 2% room-rent rules.');
         } else {
           score += 25;
-          reasons.push('Reliable benchmark policy for individual and family medical protection.');
+          reasons.push('Standard benchmark coverage for individuals and families.');
         }
+      }
+
+      if (reasons.length === 0) {
+        reasons.push('Available verified health framework for side-by-side comparison.');
       }
 
       return {
@@ -117,28 +121,33 @@ export default function HealthPage() {
           </p>
 
           {/* User Path Selector (Dual Path) */}
-          <div className="discovery-path-toggle" role="tablist" aria-label="Discovery paths">
-            <button
-              type="button"
-              className={`path-tab-btn ${activePath === 'browse' ? 'active' : ''}`}
-              onClick={() => setActivePath('browse')}
-              role="tab"
-              aria-selected={activePath === 'browse'}
-            >
-              📋 Browse All Policies ({healthPolicies.length})
-            </button>
-            <button
-              type="button"
-              className={`path-tab-btn ${activePath === 'find' ? 'active' : ''}`}
-              onClick={() => {
-                setActivePath('find');
-                if (!hasEvaluated) setHasEvaluated(true);
-              }}
-              role="tab"
-              aria-selected={activePath === 'find'}
-            >
-              ⚡ Find Suitable Policies
-            </button>
+          <div className="discovery-path-bar">
+            <div className="discovery-path-toggle" role="tablist" aria-label="Discovery paths">
+              <button
+                type="button"
+                className={`path-tab-btn ${activePath === 'browse' ? 'active' : ''}`}
+                onClick={() => setActivePath('browse')}
+                role="tab"
+                aria-selected={activePath === 'browse'}
+              >
+                📋 Browse All ({healthPolicies.length})
+              </button>
+              <button
+                type="button"
+                className={`path-tab-btn ${activePath === 'find' ? 'active' : ''}`}
+                onClick={() => {
+                  setActivePath('find');
+                  if (!hasEvaluated) setHasEvaluated(true);
+                }}
+                role="tab"
+                aria-selected={activePath === 'find'}
+              >
+                ⚡ Find Suitable Match
+              </button>
+            </div>
+            <Link to="/compare?category=health" className="btn btn-outline btn-sm">
+              ⚖️ Compare Matrix →
+            </Link>
           </div>
         </div>
       </section>

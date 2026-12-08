@@ -21,13 +21,11 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
   const [error, setError] = useState(null);
   const [feedback, setFeedback] = useState(null);
 
-  // Intent State: 'undecided' | 'willing' | 'comparing'
   const [enrollmentIntent, setEnrollmentIntent] = useState(initialIntent || 'undecided');
-
-  // Editable progress state
   const [currentStatus, setCurrentStatus] = useState('guidance_viewed');
   const [completedSteps, setCompletedSteps] = useState([]);
   const [completedDocuments, setCompletedDocuments] = useState([]);
+  const [activeSubTab, setActiveSubTab] = useState('checklist'); // 'checklist' | 'steps' | 'rules'
 
   useEffect(() => {
     let isMounted = true;
@@ -60,10 +58,7 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
       }
     }
 
-    if (policyId) {
-      loadGuidance();
-    }
-
+    if (policyId) loadGuidance();
     return () => {
       isMounted = false;
     };
@@ -87,7 +82,7 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
       setEnrollmentIntent('comparing');
       setFeedback({
         type: 'info',
-        text: 'Policy retained in your shortlisted list for comparison. You can begin enrollment guidance whenever you are ready.',
+        text: 'Kept in shortlisted policies for comparison.',
       });
       if (onUpdated) onUpdated();
     }
@@ -106,10 +101,9 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
 
   const handleToggleStep = (stepNumber) => {
     const stepStr = String(stepNumber);
-    setCompletedSteps((prev) => {
-      const exists = prev.includes(stepStr);
-      return exists ? prev.filter((s) => s !== stepStr) : [...prev, stepStr];
-    });
+    setCompletedSteps((prev) =>
+      prev.includes(stepStr) ? prev.filter((s) => s !== stepStr) : [...prev, stepStr]
+    );
   };
 
   const handleSaveProgress = async () => {
@@ -121,7 +115,7 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
         completedSteps,
         completedDocuments,
       });
-      setFeedback({ type: 'success', text: 'Enrollment preparation progress saved successfully!' });
+      setFeedback({ type: 'success', text: 'Enrollment progress saved.' });
       if (onUpdated) onUpdated();
     } catch (err) {
       setFeedback({ type: 'error', text: err.message || 'Failed to save progress.' });
@@ -147,9 +141,9 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
     return (
       <div className="guidance-modal-backdrop" onClick={onClose}>
         <div className="guidance-modal" onClick={(e) => e.stopPropagation()}>
-          <div className="guidance-modal-body" style={{ padding: '3rem', textAlign: 'center' }}>
+          <div className="guidance-modal-body" style={{ padding: '2.5rem', textAlign: 'center' }}>
             <div className="dashboard-spinner" style={{ margin: '0 auto 1rem' }}></div>
-            <h4>Loading Policy Enrollment Guidance...</h4>
+            <h4>Loading Enrollment Guidance...</h4>
           </div>
         </div>
       </div>
@@ -180,51 +174,58 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
 
   const { title, category, providerName, enrollmentGuidance, disclaimer } = data;
   const currentStageIndex = ENROLLMENT_STAGES.findIndex((s) => s.key === currentStatus);
+  const docsTotal = enrollmentGuidance?.requiredDocumentsChecklist?.length || 0;
+  const stepsTotal = enrollmentGuidance?.procedureSteps?.length || 0;
+  const primaryPortal = enrollmentGuidance?.officialPortals?.[0];
+
+  // Clear next action hint
+  const nextActionText =
+    completedDocuments.length < docsTotal
+      ? `Gather remaining documents (${completedDocuments.length}/${docsTotal} ready).`
+      : currentStatus !== 'ready_to_enroll'
+      ? 'Review application steps and mark status as Ready.'
+      : 'Apply externally on the official portal, then record your policy in Profile.';
 
   return (
     <div className="guidance-modal-backdrop" onClick={onClose}>
       <div className="guidance-modal" onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
         <div className="guidance-modal-header">
           <div>
             <div className="guidance-header-meta">
               <span className={`badge badge-${category}`}>
-                {category === 'health' ? '🩺 Health Insurance' : '🌾 Agricultural Insurance'}
+                {category === 'health' ? '🩺 Health' : '🌾 Agriculture'}
               </span>
-              <span className="badge badge-outline">Personalised Enrollment Path</span>
+              <span className="badge badge-outline">Enrollment Guidance</span>
             </div>
             <h3 className="guidance-modal-title">{title}</h3>
-            <p className="guidance-modal-subtitle">Administered by: {providerName}</p>
+            <p className="guidance-modal-subtitle">{providerName}</p>
           </div>
           <button className="guidance-modal-close" onClick={onClose} aria-label="Close modal">×</button>
         </div>
 
-        {/* Modal Body */}
         <div className="guidance-modal-body">
-          {/* Feedback alert */}
           {feedback && (
             <div className={`guidance-alert alert-${feedback.type === 'success' ? 'green' : feedback.type === 'info' ? 'blue' : 'red'}`}>
               <span>{feedback.text}</span>
             </div>
           )}
 
-          {/* INTENT CONFIRMATION VIEW (Activated when intent is not yet confirmed) */}
           {enrollmentIntent === 'undecided' ? (
             <div className="intent-gate-container">
               <div className="intent-gate-header">
                 <span className="intent-icon">🎯</span>
                 <h4 className="intent-title">Are you considering enrolling in this policy?</h4>
                 <p className="intent-desc">
-                  InsureAssist provides personalised guidance tailored to your intent. Confirm whether you are actively preparing to apply, or simply keeping this policy shortlisted for comparison.
+                  Confirm whether you want personalized enrollment checklists now or prefer to keep this saved for comparison.
                 </p>
               </div>
 
               {user && (
                 <div className="intent-user-context">
-                  <span className="context-label">Applicant Profile:</span>
+                  <span className="context-label">Profile:</span>
                   <strong>{user.fullName}</strong>
                   <span className="context-sep">•</span>
-                  <span>Registered Interest: {user.categoryInterest === 'both' ? 'Health & Agriculture' : user.categoryInterest}</span>
+                  <span>{user.categoryInterest === 'both' ? 'Health & Agriculture' : user.categoryInterest}</span>
                 </div>
               )}
 
@@ -237,13 +238,13 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
                 >
                   <div className="choice-header">
                     <span className="choice-icon">🚀</span>
-                    <h5 className="choice-title">Yes, I want to prepare for enrollment</h5>
+                    <h5 className="choice-title">Yes, prepare for enrollment</h5>
                   </div>
                   <p className="choice-desc">
-                    Activate the step-by-step guidance journey with criteria checks, document checklists, and verified application portals.
+                    Unlock document checklist, application steps, and official portal links.
                   </p>
                   <button type="button" className="btn btn-primary btn-sm choice-action-btn">
-                    Start Personalised Guidance →
+                    Start Guidance →
                   </button>
                 </div>
 
@@ -255,10 +256,10 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
                 >
                   <div className="choice-header">
                     <span className="choice-icon">⚖️</span>
-                    <h5 className="choice-title">No, just keeping saved for comparison</h5>
+                    <h5 className="choice-title">No, keep for comparison</h5>
                   </div>
                   <p className="choice-desc">
-                    Retain this policy in your shortlisted dashboard without initiating the application procedure. You can compare it with alternative schemes.
+                    Keep shortlisted in your dashboard without starting application steps yet.
                   </p>
                   <button type="button" className="btn btn-outline btn-sm choice-action-btn">
                     Keep for Comparison
@@ -270,18 +271,15 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
             <div className="intent-comparing-view">
               <div className="guidance-alert alert-blue">
                 <span className="guidance-alert-title">Shortlisted for Comparison</span>
-                <p style={{ margin: '0.25rem 0 0 0' }}>
-                  <strong>{title}</strong> is saved in your selected list. You have not activated the enrollment journey yet.
-                </p>
+                <span><strong>{title}</strong> is saved in your dashboard.</span>
               </div>
-
               <div className="comparing-actions-row">
                 <button
                   type="button"
                   className="btn btn-primary btn-sm"
                   onClick={() => handleConfirmIntent(true)}
                 >
-                  🚀 I Am Ready to Prepare for Enrollment
+                  🚀 Start Enrollment Guidance
                 </button>
                 <button
                   type="button"
@@ -291,39 +289,20 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
                     navigate(`/compare?category=${category}&ids=${policyId}`);
                   }}
                 >
-                  ⚖️ Compare with Other Policies
-                </button>
-                <button type="button" className="btn btn-outline btn-sm" onClick={onClose}>
-                  Done
+                  ⚖️ Compare Policies
                 </button>
               </div>
             </div>
           ) : (
-            /* FULL PERSONALISED ENROLLMENT GUIDANCE JOURNEY */
             <>
-              {/* User Personalisation Strip */}
-              {user && (
-                <div className="guidance-personal-strip">
-                  <div className="strip-left">
-                    <span className="strip-avatar">{user.fullName.charAt(0).toUpperCase()}</span>
-                    <div>
-                      <span className="strip-name">Guidance Prepared for: <strong>{user.fullName}</strong></span>
-                      <span className="strip-sub">Interest: {user.categoryInterest === 'both' ? 'Health & Agriculture' : user.categoryInterest}</span>
-                    </div>
-                  </div>
-                  <span className="badge badge-success">✓ Intent Confirmed: Enrolling</span>
-                </div>
-              )}
-
-              {/* Progress Stepper */}
+              {/* Visual Progress Stepper */}
               <div className="guidance-tracker-box">
                 <div className="tracker-header">
-                  <span className="tracker-title">Your Enrollment Preparation Progress</span>
+                  <span className="tracker-title">Enrollment Preparation</span>
                   <span className={`tracker-badge status-${currentStatus}`}>
-                    Status: {ENROLLMENT_STAGES.find((s) => s.key === currentStatus)?.label || currentStatus}
+                    {ENROLLMENT_STAGES.find((s) => s.key === currentStatus)?.label || currentStatus}
                   </span>
                 </div>
-
                 <div className="stepper-nav">
                   {ENROLLMENT_STAGES.map((st, idx) => {
                     const isCompleted = idx < currentStageIndex;
@@ -334,11 +313,8 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
                         type="button"
                         className={`stepper-step ${isCompleted ? 'completed' : ''} ${isActive ? 'active' : ''}`}
                         onClick={() => setCurrentStatus(st.key)}
-                        title={`Mark status as ${st.label}`}
                       >
-                        <div className="stepper-circle">
-                          {isCompleted ? '✓' : st.stepNum}
-                        </div>
+                        <div className="stepper-circle">{isCompleted ? '✓' : st.stepNum}</div>
                         <span className="stepper-label">{st.label}</span>
                       </button>
                     );
@@ -346,100 +322,101 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
                 </div>
               </div>
 
-              {/* Prerequisites & Eligibility Checks */}
-              {enrollmentGuidance?.prerequisites?.length > 0 && (
-                <div className="guidance-alert alert-blue">
-                  <span className="guidance-alert-title">📋 Prerequisite Eligibility Considerations</span>
-                  <ul style={{ margin: '0.35rem 0 0 1.25rem', padding: 0 }}>
-                    {enrollmentGuidance.prerequisites.map((p, i) => (
-                      <li key={i}>{p}</li>
-                    ))}
-                  </ul>
+              {/* Next Action + Always-Visible Official Portal Strip */}
+              <div className="next-action-bar">
+                <div className="next-action-text">
+                  <strong>Next Action:</strong> {nextActionText}
                 </div>
-              )}
-
-              {/* Official Application Channels & Helplines */}
-              <div>
-                <h4 style={{ fontSize: '1rem', fontWeight: 700, margin: '0 0 0.5rem 0', color: '#0f172a' }}>
-                  🌐 Official Application Portals & Channels
-                </h4>
-                <div className="channels-grid">
-                  {enrollmentGuidance?.officialPortals?.map((portal, idx) => (
-                    <div key={idx} className={`channel-card ${portal.isPrimary ? 'primary' : ''}`}>
-                      <span className="channel-label">{portal.label}</span>
-                      <span className="channel-desc">{portal.description}</span>
-                      <a
-                        href={portal.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="channel-link"
-                      >
-                        Open Official Portal ↗
-                      </a>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Helpline Numbers */}
-                {enrollmentGuidance?.helplineNumbers?.length > 0 && (
-                  <div style={{ marginTop: '0.75rem' }}>
-                    <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569', display: 'block', marginBottom: '0.35rem' }}>
-                      Toll-Free Verification Helplines:
-                    </span>
-                    <div className="helplines-row">
-                      {enrollmentGuidance.helplineNumbers.map((h, i) => (
-                        <div key={i} className="helpline-pill">
-                          <span>{h.label}:</span>
-                          <span className="helpline-number">📞 {h.number}</span>
-                          <small style={{ color: '#64748b' }}>({h.timings})</small>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                {primaryPortal && (
+                  <a
+                    href={primaryPortal.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline btn-xs"
+                  >
+                    Official Portal ↗
+                  </a>
                 )}
               </div>
 
-              {/* Required Documents Checklist */}
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                  <h4 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, color: '#0f172a' }}>
-                    📑 Required Documents Checklist ({completedDocuments.length}/{enrollmentGuidance?.requiredDocumentsChecklist?.length || 0} Ready)
-                  </h4>
-                </div>
-
-                <div className="checklist-container">
-                  {enrollmentGuidance?.requiredDocumentsChecklist?.map((doc) => {
-                    const isChecked = completedDocuments.includes(doc.id);
-                    return (
-                      <label key={doc.id} className={`checklist-item ${isChecked ? 'checked' : ''}`}>
-                        <input
-                          type="checkbox"
-                          className="checklist-checkbox"
-                          checked={isChecked}
-                          onChange={() => handleToggleDoc(doc.id)}
-                        />
-                        <div className="checklist-content">
-                          <div className="checklist-text">
-                            <span>{doc.documentName}</span>
-                            {doc.required ? (
-                              <span className="badge-required">Mandatory</span>
-                            ) : (
-                              <span className="badge-optional">Optional</span>
-                            )}
-                          </div>
-                          <div className="checklist-desc">{doc.description}</div>
-                        </div>
-                      </label>
-                    );
-                  })}
-                </div>
+              {/* Progressive Disclosure Sub-Tabs */}
+              <div className="pathway-tabs" role="tablist">
+                <button
+                  type="button"
+                  className={`pathway-tab ${activeSubTab === 'checklist' ? 'active' : ''}`}
+                  onClick={() => setActiveSubTab('checklist')}
+                >
+                  📑 Documents ({completedDocuments.length}/{docsTotal})
+                </button>
+                <button
+                  type="button"
+                  className={`pathway-tab ${activeSubTab === 'steps' ? 'active' : ''}`}
+                  onClick={() => setActiveSubTab('steps')}
+                >
+                  👣 Steps ({completedSteps.length}/{stepsTotal})
+                </button>
+                <button
+                  type="button"
+                  className={`pathway-tab ${activeSubTab === 'rules' ? 'active' : ''}`}
+                  onClick={() => setActiveSubTab('rules')}
+                >
+                  🌐 Portals &amp; Rules
+                </button>
               </div>
 
-              {/* Step-by-Step Procedure */}
-              <div>
-                <h4 style={{ fontSize: '1rem', fontWeight: 700, margin: '0 0 0.75rem 0', color: '#0f172a' }}>
-                  👣 Application Procedure Checklist
-                </h4>
+              {/* TAB 1: DOCUMENTS CHECKLIST & POST-ENROLLMENT */}
+              {activeSubTab === 'checklist' && (
+                <div className="tab-section-stack">
+                  <div className="checklist-container">
+                    {enrollmentGuidance?.requiredDocumentsChecklist?.map((doc) => {
+                      const isChecked = completedDocuments.includes(doc.id);
+                      return (
+                        <label key={doc.id} className={`checklist-item ${isChecked ? 'checked' : ''}`}>
+                          <input
+                            type="checkbox"
+                            className="checklist-checkbox"
+                            checked={isChecked}
+                            onChange={() => handleToggleDoc(doc.id)}
+                          />
+                          <div className="checklist-content">
+                            <div className="checklist-text">
+                              <span>{doc.documentName}</span>
+                              {doc.required ? (
+                                <span className="badge-required">Mandatory</span>
+                              ) : (
+                                <span className="badge-optional">Optional</span>
+                              )}
+                            </div>
+                            <div className="checklist-desc">{doc.description}</div>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+
+                  <div className="post-enrollment-card">
+                    <div className="post-enrollment-content">
+                      <div className="post-enrollment-icon">✓</div>
+                      <div>
+                        <h5 className="post-enrollment-title">Already Enrolled Externally?</h5>
+                        <p className="post-enrollment-text">
+                          Record this scheme under Existing Policies to activate renewal reminders and claim prep.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-xs post-enrollment-btn"
+                      onClick={handleNavigateToAddPolicy}
+                    >
+                      ✓ Record in My Policies
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: APPLICATION STEPS */}
+              {activeSubTab === 'steps' && (
                 <div className="procedure-timeline">
                   {enrollmentGuidance?.procedureSteps?.map((step) => {
                     const isStepDone = completedSteps.includes(String(step.stepNumber));
@@ -458,53 +435,74 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
                             <span className="step-time">⏱️ {step.timeEstimate}</span>
                           </div>
                           <p className="step-desc">{step.description}</p>
-                          <span className="step-channel">Official Channel: {step.channel}</span>
+                          <span className="step-channel">Channel: {step.channel}</span>
                         </div>
                       </div>
                     );
                   })}
                 </div>
-              </div>
+              )}
 
-              {/* Policy-Specific Considerations */}
-              {enrollmentGuidance?.importantConsiderations?.length > 0 && (
-                <div className="guidance-alert alert-amber">
-                  <span className="guidance-alert-title">⚠️ Scheme-Specific Considerations</span>
-                  <ul style={{ margin: '0.35rem 0 0 1.25rem', padding: 0 }}>
-                    {enrollmentGuidance.importantConsiderations.map((c, i) => (
-                      <li key={i}>{c}</li>
+              {/* TAB 3: PORTALS, HELPLINES & CONSIDERATIONS */}
+              {activeSubTab === 'rules' && (
+                <div className="tab-section-stack">
+                  <div className="channels-grid">
+                    {enrollmentGuidance?.officialPortals?.map((portal, idx) => (
+                      <div key={idx} className={`channel-card ${portal.isPrimary ? 'primary' : ''}`}>
+                        <span className="channel-label">{portal.label}</span>
+                        <span className="channel-desc">{portal.description}</span>
+                        <a
+                          href={portal.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="channel-link"
+                        >
+                          Open Portal ↗
+                        </a>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
+
+                  {enrollmentGuidance?.helplineNumbers?.length > 0 && (
+                    <div className="helplines-row">
+                      {enrollmentGuidance.helplineNumbers.map((h, i) => (
+                        <div key={i} className="helpline-pill">
+                          <span>{h.label}:</span>
+                          <span className="helpline-number">📞 {h.number}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {enrollmentGuidance?.prerequisites?.length > 0 && (
+                    <div className="guidance-alert alert-blue">
+                      <span className="guidance-alert-title">📋 Prerequisite Considerations</span>
+                      <ul className="compact-alert-list">
+                        {enrollmentGuidance.prerequisites.map((p, i) => (
+                          <li key={i}>{p}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {enrollmentGuidance?.importantConsiderations?.length > 0 && (
+                    <div className="guidance-alert alert-amber">
+                      <span className="guidance-alert-title">⚠️ Key Scheme Considerations</span>
+                      <ul className="compact-alert-list">
+                        {enrollmentGuidance.importantConsiderations.map((c, i) => (
+                          <li key={i}>{c}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               )}
 
-              {/* Post-Enrollment Transition Box */}
-              <div className="post-enrollment-card">
-                <div className="post-enrollment-content">
-                  <div className="post-enrollment-icon">✓</div>
-                  <div>
-                    <h5 className="post-enrollment-title">Completed Enrollment on the Official Portal?</h5>
-                    <p className="post-enrollment-text">
-                      Once you have received your policy documentation or Ayushman card externally, record it under <strong>Existing Policies</strong> in your profile. This activates automatic renewal reminders and claim guidance.
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm post-enrollment-btn"
-                  onClick={handleNavigateToAddPolicy}
-                >
-                  ✓ Record as Enrolled Policy in Profile
-                </button>
-              </div>
-
-              {/* Statutory Disclaimer */}
               <p className="guidance-disclaimer-text">{disclaimer}</p>
             </>
           )}
         </div>
 
-        {/* Modal Footer */}
         <div className="guidance-modal-footer">
           <div className="footer-left">
             {enrollmentIntent === 'willing' && (
@@ -513,19 +511,20 @@ export default function EnrollmentGuidanceModal({ policyId, onClose, onUpdated, 
                 className="btn btn-outline btn-xs"
                 onClick={() => setEnrollmentIntent('comparing')}
               >
-                Switch to Compare Mode
+                Switch to Compare
               </button>
             )}
           </div>
-          <div className="footer-right">
-            <button className="btn btn-outline btn-sm" onClick={onClose}>Close</button>
+          <div className="footer-actions">
+            <button type="button" className="btn btn-outline btn-sm" onClick={onClose}>Close</button>
             {enrollmentIntent === 'willing' && (
               <button
+                type="button"
                 className="btn btn-primary btn-sm"
                 onClick={handleSaveProgress}
                 disabled={saving}
               >
-                {saving ? 'Saving...' : 'Save Guidance Progress'}
+                {saving ? 'Saving...' : 'Save Progress'}
               </button>
             )}
           </div>

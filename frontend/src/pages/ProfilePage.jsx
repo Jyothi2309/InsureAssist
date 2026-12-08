@@ -46,6 +46,25 @@ export default function ProfilePage() {
   // Deletion confirm state
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
 
+  // Expanded card details state (progressive disclosure)
+  const [expandedPolicyIds, setExpandedPolicyIds] = useState({});
+
+  const togglePolicyDetails = (id) => {
+    setExpandedPolicyIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const getRenewalBadgeInfo = (renewalDate) => {
+    if (!renewalDate) return { label: 'Renewal Not Set', cls: 'badge-outline' };
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(renewalDate);
+    target.setHours(0, 0, 0, 0);
+    const diffDays = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays < 0) return { label: `Overdue (${Math.abs(diffDays)}d)`, cls: 'badge-danger' };
+    if (diffDays <= 30) return { label: diffDays === 0 ? 'Due Today' : `Due in ${diffDays}d`, cls: 'badge-amber' };
+    return { label: `Active (${diffDays}d left)`, cls: 'badge-success' };
+  };
+
   // Check URL query parameters (e.g. ?action=add-policy)
   useEffect(() => {
     if (searchParams.get('action') === 'add-policy') {
@@ -354,50 +373,53 @@ export default function ProfilePage() {
           )}
         </div>
 
-        {/* Clear Disclaimer Callout */}
+        {/* Concise Self-Reported Notice */}
         <div className="policy-disclaimer-box">
           <svg className="disclaimer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="16" x2="12" y2="12" />
             <line x1="12" y1="8" x2="12.01" y2="8" />
           </svg>
-          <div>
-            <strong>Self-Reported Policy Notice:</strong> All existing policy records shown below are self-reported by you for tracking, renewal reminders, and guidance purposes. InsureAssist does not independently verify policy validity with insurers.
-          </div>
+          <span>
+            <strong>Self-Reported Records:</strong> Used for renewal reminders and claim-preparation checklists.
+          </span>
         </div>
 
         {/* Policies Section */}
         <section className="profile-policies-section">
           <div className="policies-section-header">
             <div className="section-title-group">
-              <h2 className="section-title" style={{ fontSize: '1.45rem', marginBottom: 0 }}>
-                My Saved Insurance Policies
+              <h2 className="section-title" style={{ fontSize: '1.35rem', marginBottom: 0 }}>
+                Existing Policies
               </h2>
               <span className="policies-count-badge">
                 {policiesList.length} {policiesList.length === 1 ? 'policy' : 'policies'}
               </span>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+            <div className="policies-toolbar-right">
               {policiesList.length > 0 && (
-                <div style={{ display: 'flex', gap: '0.35rem' }}>
+                <div className="profile-filter-pills">
                   <button
-                    className={`btn btn-sm ${activeFilter === 'all' ? 'btn-primary' : 'btn-outline'}`}
+                    type="button"
+                    className={`btn btn-xs ${activeFilter === 'all' ? 'btn-primary' : 'btn-outline'}`}
                     onClick={() => setActiveFilter('all')}
                   >
                     All
                   </button>
                   <button
-                    className={`btn btn-sm ${activeFilter === 'health' ? 'btn-primary' : 'btn-outline'}`}
+                    type="button"
+                    className={`btn btn-xs ${activeFilter === 'health' ? 'btn-primary' : 'btn-outline'}`}
                     onClick={() => setActiveFilter('health')}
                   >
                     Health
                   </button>
                   <button
-                    className={`btn btn-sm ${activeFilter === 'agriculture' ? 'btn-primary' : 'btn-outline'}`}
+                    type="button"
+                    className={`btn btn-xs ${activeFilter === 'agriculture' ? 'btn-primary' : 'btn-outline'}`}
                     onClick={() => setActiveFilter('agriculture')}
                   >
-                    Agricultural
+                    Agri
                   </button>
                 </div>
               )}
@@ -405,194 +427,190 @@ export default function ProfilePage() {
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={openAddPolicyModal}
+                onClick={() => openAddPolicyModal()}
               >
                 + Add Existing Policy
               </button>
             </div>
           </div>
 
-          {/* Policy Cards Grid */}
+          {/* Compact Policy Cards Grid */}
           {filteredPolicies.length > 0 ? (
             <div className="policies-grid">
-              {filteredPolicies.map((policy) => (
-                <div
-                  key={policy._id}
-                  className={`policy-item-card category-${policy.category}`}
-                >
-                  <div className="policy-card-top">
+              {filteredPolicies.map((policy) => {
+                const statusInfo = getRenewalBadgeInfo(policy.renewalDate);
+                const isExpanded = !!expandedPolicyIds[policy._id];
+
+                return (
+                  <div
+                    key={policy._id}
+                    className={`policy-item-card category-${policy.category}`}
+                  >
+                    <div className="policy-card-top">
+                      <div className="policy-card-badges">
+                        <span
+                          className={`badge-tag ${
+                            policy.category === 'health' ? 'badge-primary' : 'badge-success'
+                          }`}
+                        >
+                          {policy.category === 'health' ? '🩺 Health' : '🌾 Agriculture'}
+                        </span>
+                        <span className={`badge-tag ${statusInfo.cls}`}>
+                          {statusInfo.label}
+                        </span>
+                      </div>
+                    </div>
+
                     <div className="policy-main-info">
-                      <span className="policy-company-label">{policy.insuranceCompany}</span>
                       <h3 className="policy-item-title">{policy.policyName}</h3>
-                      {policy.policyNumber && (
-                        <span className="policy-num-text">Policy #{policy.policyNumber}</span>
+                      <span className="policy-company-label">{policy.insuranceCompany}</span>
+                    </div>
+
+                    <div className="policy-kpi-strip">
+                      <div className="policy-kpi-cell">
+                        <span className="kpi-cell-lbl">Sum Insured</span>
+                        <span className="kpi-cell-val detail-highlight">{formatCurrency(policy.sumInsured)}</span>
+                      </div>
+                      <div className="policy-kpi-cell">
+                        <span className="kpi-cell-lbl">Renewal Date</span>
+                        <span className="kpi-cell-val">{formatDate(policy.renewalDate)}</span>
+                      </div>
+                    </div>
+
+                    {/* Progressive Disclosure: Expandable Secondary Details */}
+                    <div>
+                      <button
+                        type="button"
+                        className="disclosure-toggle-btn"
+                        onClick={() => togglePolicyDetails(policy._id)}
+                        aria-expanded={isExpanded}
+                      >
+                        <span>{isExpanded ? 'Hide Details ▲' : 'More Details ▾'}</span>
+                      </button>
+
+                      {isExpanded && (
+                        <div className="policy-details-table">
+                          {policy.policyNumber && (
+                            <div className="detail-row">
+                              <span className="detail-label">Policy No:</span>
+                              <span className="detail-value">{policy.policyNumber}</span>
+                            </div>
+                          )}
+                          <div className="detail-row">
+                            <span className="detail-label">Start Date:</span>
+                            <span className="detail-value">{formatDate(policy.startDate)}</span>
+                          </div>
+
+                          {policy.category === 'health' && (
+                            <>
+                              <div className="detail-row">
+                                <span className="detail-label">Plan Type:</span>
+                                <span className="detail-value" style={{ textTransform: 'capitalize' }}>
+                                  {policy.coverageType || 'Individual'}
+                                </span>
+                              </div>
+                              {policy.coveredMembersCount && (
+                                <div className="detail-row">
+                                  <span className="detail-label">Members:</span>
+                                  <span className="detail-value">{policy.coveredMembersCount}</span>
+                                </div>
+                              )}
+                            </>
+                          )}
+
+                          {policy.category === 'agriculture' && (
+                            <>
+                              {policy.cropName && (
+                                <div className="detail-row">
+                                  <span className="detail-label">Crop:</span>
+                                  <span className="detail-value">{policy.cropName}</span>
+                                </div>
+                              )}
+                              {policy.season && (
+                                <div className="detail-row">
+                                  <span className="detail-label">Season:</span>
+                                  <span className="detail-value" style={{ textTransform: 'capitalize' }}>
+                                    {policy.season}
+                                  </span>
+                                </div>
+                              )}
+                              {(policy.district || policy.state) && (
+                                <div className="detail-row">
+                                  <span className="detail-label">Location:</span>
+                                  <span className="detail-value">
+                                    {[policy.district, policy.state].filter(Boolean).join(', ')}
+                                  </span>
+                                </div>
+                              )}
+                            </>
+                          )}
+
+                          {policy.notes && (
+                            <div className="policy-notes-box">
+                              <strong>Notes:</strong> {policy.notes}
+                            </div>
+                          )}
+                        </div>
                       )}
                     </div>
-                    <span
-                      className={`badge-tag ${
-                        policy.category === 'health' ? 'badge-primary' : 'badge-success'
-                      }`}
-                    >
-                      {policy.category === 'health' ? 'Health Insurance' : 'Crop / Agri'}
-                    </span>
-                  </div>
 
-                  <div className="policy-details-table">
-                    <div className="detail-row">
-                      <span className="detail-label">Sum Insured:</span>
-                      <span className="detail-value detail-highlight">
-                        {formatCurrency(policy.sumInsured)}
-                      </span>
-                    </div>
-
-                    <div className="detail-row">
-                      <span className="detail-label">Start Date:</span>
-                      <span className="detail-value">{formatDate(policy.startDate)}</span>
-                    </div>
-
-                    <div className="detail-row">
-                      <span className="detail-label">Renewal Date:</span>
-                      <span className="detail-value">{formatDate(policy.renewalDate)}</span>
-                    </div>
-
-                    {/* Category-specific rows */}
-                    {policy.category === 'health' && (
-                      <>
-                        <div className="detail-row">
-                          <span className="detail-label">Coverage Type:</span>
-                          <span className="detail-value" style={{ textTransform: 'capitalize' }}>
-                            {policy.coverageType || 'Individual'}
-                          </span>
+                    <div className="policy-card-actions">
+                      {deleteConfirmId === policy._id ? (
+                        <div className="delete-confirm-inline">
+                          <span>Remove?</span>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-xs"
+                            onClick={() => setDeleteConfirmId(null)}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-xs"
+                            style={{ backgroundColor: '#dc2626', borderColor: '#dc2626' }}
+                            onClick={() => handleDeletePolicy(policy._id)}
+                          >
+                            Confirm
+                          </button>
                         </div>
-                        {policy.coveredMembersCount && (
-                          <div className="detail-row">
-                            <span className="detail-label">Covered Members:</span>
-                            <span className="detail-value">{policy.coveredMembersCount}</span>
-                          </div>
-                        )}
-                      </>
-                    )}
-
-                    {policy.category === 'agriculture' && (
-                      <>
-                        {policy.cropName && (
-                          <div className="detail-row">
-                            <span className="detail-label">Protected Crop:</span>
-                            <span className="detail-value">{policy.cropName}</span>
-                          </div>
-                        )}
-                        {policy.season && (
-                          <div className="detail-row">
-                            <span className="detail-label">Season:</span>
-                            <span className="detail-value" style={{ textTransform: 'capitalize' }}>
-                              {policy.season}
-                            </span>
-                          </div>
-                        )}
-                        {(policy.district || policy.state) && (
-                          <div className="detail-row">
-                            <span className="detail-label">Location:</span>
-                            <span className="detail-value">
-                              {[policy.district, policy.state].filter(Boolean).join(', ')}
-                            </span>
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </div>
-
-                  {policy.notes && (
-                    <div className="policy-notes-box">
-                      <strong>Notes:</strong> {policy.notes}
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-xs"
+                            onClick={() => openEditPolicyModal(policy)}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-xs"
+                            style={{ color: '#b91c1c' }}
+                            onClick={() => setDeleteConfirmId(policy._id)}
+                          >
+                            Delete
+                          </button>
+                        </>
+                      )}
                     </div>
-                  )}
-
-                  <div className="policy-card-actions">
-                    {deleteConfirmId === policy._id ? (
-                      <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                        <span style={{ fontSize: '0.8rem', color: '#991b1b' }}>Delete?</span>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          style={{ padding: '0.25rem 0.5rem', fontSize: '0.78rem' }}
-                          onClick={() => setDeleteConfirmId(null)}
-                        >
-                          No
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          style={{
-                            padding: '0.25rem 0.5rem',
-                            fontSize: '0.78rem',
-                            backgroundColor: '#dc2626',
-                            borderColor: '#dc2626',
-                          }}
-                          onClick={() => handleDeletePolicy(policy._id)}
-                        >
-                          Confirm
-                        </button>
-                      </div>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => openEditPolicyModal(policy)}
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          style={{ color: '#b91c1c' }}
-                          onClick={() => setDeleteConfirmId(policy._id)}
-                        >
-                          Remove
-                        </button>
-                      </>
-                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <div className="policies-empty-card">
-              <div className="empty-icon-circle">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M12 2L4 5v6.5C4 16.5 7.5 21 12 22c4.5-1 8-5.5 8-10.5V5l-8-3z" />
-                  <path d="M12 8v4" />
-                  <path d="M12 16h.01" />
-                </svg>
-              </div>
-
-              <h3 className="empty-title">
-                {user?.hasExistingPolicy === 'yes'
-                  ? 'No Policies Added Yet'
-                  : 'No Existing Insurance Policies'}
-              </h3>
-
+              <h3 className="empty-title">No Existing Policies Recorded</h3>
               <p className="empty-desc">
-                {user?.hasExistingPolicy === 'yes'
-                  ? 'You noted during registration that you hold existing insurance policies. Click "+ Add Existing Policy" above to record your coverage terms and renewal milestones.'
-                  : 'You are currently registered as exploring new insurance options. You can add policy records anytime, or explore our curated schemes below.'}
+                Add your health or crop policy details to track renewal dates and access claim checklists.
               </p>
-
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={openAddPolicyModal}
-                >
-                  + Add Policy Details Now
-                </button>
-                <Link to="/health" className="btn btn-outline btn-sm">
-                  Explore Health Policies
-                </Link>
-                <Link to="/agriculture" className="btn btn-outline btn-sm">
-                  Explore Crop Schemes
-                </Link>
-              </div>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => openAddPolicyModal()}
+              >
+                + Add Existing Policy
+              </button>
             </div>
           )}
         </section>

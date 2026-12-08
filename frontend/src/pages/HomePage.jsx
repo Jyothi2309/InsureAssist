@@ -13,30 +13,33 @@ export default function HomePage() {
     (!user.existingPolicies || user.existingPolicies.length === 0) &&
     !bannerDismissed;
 
+  const existingCount = user?.existingPolicies?.length || 0;
+  const selectedCount = user?.selectedPolicies?.length || 0;
+
   return (
     <div className="home-page">
-      {/* Onboarding Notification Banner */}
+      {/* Compact Onboarding Prompt for Policyholders */}
       {showOnboardingBanner && (
         <aside className="onboarding-banner-wrapper" aria-label="Policy Onboarding Notification">
           <div className="container onboarding-banner-card">
             <div className="onboarding-banner-content">
-              <span className="onboarding-banner-icon">📋</span>
+              <span className="onboarding-banner-icon" aria-hidden="true">📋</span>
               <div>
-                <h2 className="onboarding-banner-title">
-                  Welcome, {user.fullName}! Complete your policy portfolio
-                </h2>
-                <p className="onboarding-banner-desc">
-                  You indicated that you hold existing insurance policies. Record their details to track renewals and claim preparation checklists.
-                </p>
+                <strong className="onboarding-banner-title">
+                  Complete your policy portfolio, {user.fullName}
+                </strong>
+                <span className="onboarding-banner-desc">
+                  Record your existing policy to unlock renewal alerts and claim checklists.
+                </span>
               </div>
             </div>
             <div className="onboarding-banner-actions">
-              <Link to="/profile?action=add-policy" className="btn btn-primary btn-sm">
-                + Record Policy Details
+              <Link to="/profile?action=add-policy" className="btn btn-primary btn-xs">
+                + Add Policy
               </Link>
               <button
                 type="button"
-                className="btn btn-outline btn-sm"
+                className="btn btn-outline btn-xs"
                 onClick={() => setBannerDismissed(true)}
               >
                 Dismiss
@@ -46,40 +49,37 @@ export default function HomePage() {
         </aside>
       )}
 
-      {/* 1. HERO SECTION (Concise & Focused) */}
+      {/* 1. COMPACT HERO SECTION */}
       <section className="hero-section">
         <div className="container hero-container">
           <div className="hero-content">
             <div className="hero-trust-badge-group">
               <span className="hero-trust-tag">
                 <span className="trust-dot"></span>
-                <span>Independent Decision Support</span>
+                Independent Guidance
               </span>
-              <span className="hero-verified-tag">
-                <span>🏛️ Official Portals Linked</span>
-              </span>
+              <span className="hero-verified-tag">Official Portals Linked</span>
             </div>
 
             <h1 className="hero-title">
-              Understand Insurance. <br />
-              <span className="hero-title-highlight">Make Confident Decisions.</span>
+              Clarity for <span className="hero-title-highlight">Health &amp; Crop</span> Insurance.
             </h1>
 
             <p className="hero-subtitle">
-              InsureAssist simplifies health and agricultural insurance through objective policy discovery, preliminary eligibility assessment, side-by-side comparison, and personalized guidance.
+              Discover verified schemes, check preliminary eligibility, compare coverage side-by-side, and follow structured enrollment and claim checklists.
             </p>
 
-            <div className="hero-cta-group">
+            <div className="hero-cta-row">
               <a href="#insurance-categories" className="btn btn-primary btn-lg">
                 Explore Policies ↓
               </a>
               {user ? (
-                <Link to="/dashboard" className="btn btn-outline btn-lg">
-                  <span>Go to Dashboard →</span>
+                <Link to="/dashboard" className="hero-text-link">
+                  Go to Dashboard →
                 </Link>
               ) : (
-                <Link to="/register" className="btn btn-outline btn-lg">
-                  <span>Create Free Profile →</span>
+                <Link to="/register" className="hero-text-link">
+                  Create Free Profile →
                 </Link>
               )}
             </div>
@@ -87,7 +87,7 @@ export default function HomePage() {
             <div className="hero-highlights-strip">
               <div className="strip-item">
                 <span className="strip-icon">✓</span>
-                <span>Verified Statutory Data</span>
+                <span>Verified Public Data</span>
               </div>
               <div className="strip-item">
                 <span className="strip-icon">✓</span>
@@ -100,304 +100,263 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right-Side Summary Card */}
+          {/* Right-Side Visual Snapshot Card */}
           <div className="hero-card-wrapper">
             {loading ? (
-              <div className="help-summary-card card-loading-skeleton" aria-busy="true">
-                <div className="skeleton-badge-row">
-                  <div className="skeleton-shimmer skeleton-badge"></div>
-                </div>
-                <div className="skeleton-shimmer skeleton-title"></div>
-                <div className="skeleton-shimmer skeleton-intro"></div>
+              <div className="hero-snapshot-card" aria-busy="true">
+                <div className="snapshot-skeleton-line wide" />
+                <div className="snapshot-skeleton-line" />
+                <div className="snapshot-skeleton-line" />
               </div>
             ) : user ? (
-              <div className="help-summary-card authenticated-welcome-card">
-                <div className="card-badge-row">
-                  <span className="badge badge-primary">Personalised Workspace</span>
-                  <span className="badge badge-verified">Active Member</span>
-                </div>
-
-                <div className="auth-welcome-header">
-                  <div className="auth-welcome-avatar">
+              <div className="hero-snapshot-card auth-snapshot">
+                <div className="snapshot-header">
+                  <div className="snapshot-avatar">
                     {user.fullName ? user.fullName.charAt(0).toUpperCase() : 'U'}
                   </div>
-                  <div className="auth-welcome-text">
-                    <h3 className="help-card-title">Welcome back, {user.fullName}!</h3>
-                    <p className="auth-user-greeting">
-                      Interest: <strong>{user.categoryInterest === 'health' ? 'Health Insurance' : user.categoryInterest === 'agriculture' ? 'Agricultural Insurance' : 'Health & Agriculture'}</strong>
-                    </p>
+                  <div>
+                    <span className="badge badge-verified">Active Member</span>
+                    <h3 className="snapshot-title">{user.fullName}</h3>
                   </div>
                 </div>
 
-                <p className="help-card-intro">
-                  Access tailored policy recommendations, manage your recorded portfolio, and prepare enrollment or claim documents.
-                </p>
+                <div className="snapshot-kpi-grid">
+                  <div className="snapshot-kpi">
+                    <span className="kpi-num">{existingCount}</span>
+                    <span className="kpi-lbl">Existing Policies</span>
+                  </div>
+                  <div className="snapshot-kpi">
+                    <span className="kpi-num">{selectedCount}</span>
+                    <span className="kpi-lbl">Shortlisted</span>
+                  </div>
+                </div>
 
-                <div className="auth-welcome-actions">
-                  <Link to="/dashboard" className="btn btn-primary btn-block">
-                    Open My Personalised Dashboard →
+                <div className="snapshot-actions">
+                  <Link to="/dashboard" className="btn btn-primary btn-sm btn-full">
+                    Open Dashboard →
                   </Link>
-                  <Link to="/profile" className="btn btn-outline btn-block mt-2">
-                    Manage Profile &amp; Existing Policies
+                  <Link to="/profile" className="btn btn-outline btn-sm btn-full">
+                    Profile &amp; Portfolio
                   </Link>
                 </div>
               </div>
             ) : (
-              <div className="help-summary-card visitor-guidance-card">
-                <div className="card-badge-row">
-                  <span className="badge badge-primary">Guiding Principles</span>
-                  <span className="badge badge-verified">100% Free &amp; Unbiased</span>
+              <div className="hero-snapshot-card visitor-snapshot">
+                <div className="snapshot-top-row">
+                  <span className="badge badge-primary">Decision Support</span>
+                  <span className="snapshot-free-tag">100% Free</span>
                 </div>
 
-                <h3 className="help-card-title">How InsureAssist Empowers You</h3>
-                <p className="help-card-intro">
-                  An objective decision-support platform designed to help you navigate policies without commercial pressure.
-                </p>
+                <div className="snapshot-pillars">
+                  <Link to="/health" className="pillar-row pillar-health">
+                    <span className="pillar-icon">🩺</span>
+                    <div className="pillar-info">
+                      <strong>Health Schemes</strong>
+                      <span>PM-JAY ₹5L &amp; IRDAI Standard</span>
+                    </div>
+                    <span className="pillar-arrow">→</span>
+                  </Link>
 
-                <div className="help-benefits-list">
-                  <div className="help-benefit-item">
-                    <div className="benefit-icon-box box-blue"><span>🔍</span></div>
-                    <div className="benefit-text">
-                      <h4 className="benefit-title">1. Clear Discovery</h4>
-                      <p className="benefit-desc">Compare coverage limits, premiums, and subsidies in plain language.</p>
+                  <Link to="/agriculture" className="pillar-row pillar-agri">
+                    <span className="pillar-icon">🌾</span>
+                    <div className="pillar-info">
+                      <strong>Crop Protection</strong>
+                      <span>PMFBY (1.5%–2%) &amp; RWBCIS</span>
                     </div>
-                  </div>
-                  <div className="help-benefit-item">
-                    <div className="benefit-icon-box box-teal"><span>⚡</span></div>
-                    <div className="benefit-text">
-                      <h4 className="benefit-title">2. Eligibility Checks</h4>
-                      <p className="benefit-desc">Evaluate preliminary criteria for government schemes like PM-JAY and PMFBY.</p>
-                    </div>
-                  </div>
-                  <div className="help-benefit-item">
-                    <div className="benefit-icon-box box-emerald"><span>📋</span></div>
-                    <div className="benefit-text">
-                      <h4 className="benefit-title">3. Actionable Guidance</h4>
-                      <p className="benefit-desc">Verified checklists for cashless admissions, 72-hr crop loss, and claims.</p>
-                    </div>
-                  </div>
-                </div>
+                    <span className="pillar-arrow">→</span>
+                  </Link>
 
-                <div className="help-card-footer">
-                  <Link to="/register" className="btn btn-primary btn-block">
-                    Get Started Free →
+                  <Link to="/compare" className="pillar-row pillar-compare">
+                    <span className="pillar-icon">⚖️</span>
+                    <div className="pillar-info">
+                      <strong>Compare Side-by-Side</strong>
+                      <span>Limits, waiting rules &amp; exclusions</span>
+                    </div>
+                    <span className="pillar-arrow">→</span>
                   </Link>
                 </div>
+
+                <Link to="/register" className="btn btn-secondary btn-sm btn-full">
+                  Get Personalized Recommendations →
+                </Link>
               </div>
             )}
           </div>
         </div>
       </section>
 
-      {/* 2. TWO COMPACT CATEGORY CARDS */}
+      {/* 2. TWO DISTINCT INSURANCE CATEGORIES */}
       <section className="categories-section" id="insurance-categories">
         <div className="container">
-          <div className="section-header text-center">
-            <div className="section-subtitle-tag">
-              <span className="badge badge-primary">Insurance Sectors</span>
+          <div className="section-header-inline">
+            <div>
+              <h2 className="section-title">Choose Your Insurance Sector</h2>
+              <p className="section-desc">
+                Select a category to browse schemes, match your needs, or compare terms.
+              </p>
             </div>
-            <h2 className="section-title">Core Insurance Categories</h2>
-            <p className="section-desc">
-              Select a sector to explore verified policies, check preliminary eligibility, and compare options.
-            </p>
           </div>
 
           <div className="category-cards-grid">
-            {/* Health Card */}
+            {/* Health Insurance Card */}
             <div className="category-card category-card-health">
               <div className="category-card-top">
-                <div className="category-icon-wrapper health-icon-bg">
-                  <span className="category-icon">🩺</span>
-                </div>
-                <div className="category-meta">
+                <div className="category-icon-wrapper health-icon-bg">🩺</div>
+                <div>
                   <span className="badge badge-health">Health Protection</span>
-                  <span className="category-tagline">Individual &amp; Family Care</span>
+                  <h3 className="category-title">Health Insurance</h3>
                 </div>
               </div>
 
-              <h3 className="category-title">Health Insurance</h3>
               <p className="category-description">
-                Explore government safety nets like Ayushman Bharat (PM-JAY) and IRDAI standard retail plans with verified cashless hospital terms and clear waiting period rules.
+                Hospitalization cover, cashless networks, and transparent waiting-period rules for families and seniors.
               </p>
 
-              <div className="category-action">
-                <Link to="/health" className="btn btn-health btn-block">
-                  Explore Health Policies →
-                </Link>
+              <div className="category-chip-list">
+                <span className="feature-chip chip-health">Cashless Care</span>
+                <span className="feature-chip chip-health">PM-JAY ₹5L Cover</span>
+                <span className="feature-chip chip-health">Clear Waiting Rules</span>
               </div>
+
+              <Link to="/health" className="btn btn-health btn-full">
+                Explore Health Policies →
+              </Link>
             </div>
 
-            {/* Agriculture Card */}
+            {/* Agricultural Insurance Card */}
             <div className="category-card category-card-agri">
               <div className="category-card-top">
-                <div className="category-icon-wrapper agri-icon-bg">
-                  <span className="category-icon">🌾</span>
-                </div>
-                <div className="category-meta">
+                <div className="category-icon-wrapper agri-icon-bg">🌾</div>
+                <div>
                   <span className="badge badge-agri">Agricultural Security</span>
-                  <span className="category-tagline">Farmers &amp; Rural Livelihoods</span>
+                  <h3 className="category-title">Agricultural Insurance</h3>
                 </div>
               </div>
 
-              <h3 className="category-title">Agricultural Insurance</h3>
               <p className="category-description">
-                Protect crops against adverse weather and natural calamities under PMFBY and weather-index schemes with subsidized farmer contributions and statutory 72-hour loss intimation.
+                Seasonal crop protection with subsidized farmer premiums and statutory 72-hour calamity reporting.
               </p>
 
-              <div className="category-action">
-                <Link to="/agriculture" className="btn btn-agri btn-block">
-                  Explore Agricultural Schemes →
-                </Link>
+              <div className="category-chip-list">
+                <span className="feature-chip chip-agri">1.5%–2% Farmer Share</span>
+                <span className="feature-chip chip-agri">72-Hr Calamity Window</span>
+                <span className="feature-chip chip-agri">Direct DBT Payouts</span>
               </div>
+
+              <Link to="/agriculture" className="btn btn-agri btn-full">
+                Explore Crop Schemes →
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. PERSONALISED ASSISTANCE & THE USER JOURNEY (CRITICAL NAVIGATION FIX) */}
+      {/* 3. GUIDED USER JOURNEY (5 DISTINCT STEP DESTINATIONS) */}
       <section className="how-it-works-section" id="user-journey">
         <div className="container">
-          <div className="section-header text-center">
-            <div className="section-subtitle-tag">
-              <span className="badge badge-primary">Guided Decision Support</span>
+          <div className="section-header-inline">
+            <div>
+              <h2 className="section-title">InsureAssist Guided Journey</h2>
+              <p className="section-desc">Jump straight to the step you need.</p>
             </div>
-            <h2 className="section-title">The InsureAssist User Journey</h2>
-            <p className="section-desc">
-              Each step guides you toward its specific destination—empowering you to explore, evaluate, compare, and receive personalised assistance.
-            </p>
           </div>
 
           <div className="journey-flow-grid">
-            {/* Step 1: Discover Policies -> Distinct Choice: Health vs Agriculture */}
+            {/* Step 1: Discover Policies */}
             <div className="journey-card">
-              <div className="journey-step-badge">Step 1</div>
-              <div className="journey-icon">🔍</div>
-              <h4 className="journey-title">Discover Policies</h4>
-              <p className="journey-text">
-                Browse verified health or agricultural insurance schemes with plain-language terms.
-              </p>
+              <div className="journey-top">
+                <span className="journey-step-badge">1</span>
+                <h4 className="journey-title">Discover Policies</h4>
+              </div>
+              <p className="journey-text">Browse verified health or crop schemes.</p>
               <div className="journey-action-group">
-                <Link to="/health" className="journey-sublink health-sublink" title="Explore Health Policies">
-                  🩺 Health
-                </Link>
-                <Link to="/agriculture" className="journey-sublink agri-sublink" title="Explore Agricultural Schemes">
-                  🌾 Agriculture
+                <Link to="/health" className="journey-sublink health-sublink">🩺 Health</Link>
+                <Link to="/agriculture" className="journey-sublink agri-sublink">🌾 Agriculture</Link>
+              </div>
+            </div>
+
+            {/* Step 2: Share Requirements */}
+            <div className="journey-card">
+              <div className="journey-top">
+                <span className="journey-step-badge">2</span>
+                <h4 className="journey-title">Share Needs</h4>
+              </div>
+              <p className="journey-text">Set preferences for tailored matches.</p>
+              <div className="journey-action-group">
+                <Link to={user ? '/profile' : '/register'} className="journey-link">
+                  {user ? 'Update Profile →' : 'Create Profile →'}
                 </Link>
               </div>
             </div>
 
-            {/* Step 2: Share Requirements -> Profile or Registration */}
+            {/* Step 3: Check Eligibility */}
             <div className="journey-card">
-              <div className="journey-step-badge">Step 2</div>
-              <div className="journey-icon">📝</div>
-              <h4 className="journey-title">Share Requirements</h4>
-              <p className="journey-text">
-                Provide basic details to receive tailored scheme recommendations.
-              </p>
+              <div className="journey-top">
+                <span className="journey-step-badge">3</span>
+                <h4 className="journey-title">Check Eligibility</h4>
+              </div>
+              <p className="journey-text">Run preliminary criteria checks.</p>
               <div className="journey-action-group">
-                {user ? (
-                  <Link to="/profile" className="journey-link" title="Update profile and interests">
-                    Manage Profile &amp; Needs →
-                  </Link>
-                ) : (
-                  <Link to="/register" className="journey-link" title="Create a profile to share requirements">
-                    Set Up Profile →
-                  </Link>
-                )}
+                <Link to="/policies/pmjay#eligibility" className="journey-sublink health-sublink">🩺 PM-JAY</Link>
+                <Link to="/policies/pmfby#eligibility" className="journey-sublink agri-sublink">🌾 PMFBY</Link>
               </div>
             </div>
 
-            {/* Step 3: Check Eligibility -> Direct Statutory Assessment */}
+            {/* Step 4: Compare Policies */}
             <div className="journey-card">
-              <div className="journey-step-badge">Step 3</div>
-              <div className="journey-icon">⚡</div>
-              <h4 className="journey-title">Check Eligibility</h4>
-              <p className="journey-text">
-                Assess preliminary eligibility criteria for government-backed safety nets.
-              </p>
+              <div className="journey-top">
+                <span className="journey-step-badge">4</span>
+                <h4 className="journey-title">Compare Options</h4>
+              </div>
+              <p className="journey-text">Contrast limits, premiums &amp; clauses.</p>
               <div className="journey-action-group">
-                <Link to="/policies/pmjay#eligibility" className="journey-sublink health-sublink" title="PM-JAY Eligibility Assessment">
-                  🩺 PM-JAY
-                </Link>
-                <Link to="/policies/pmfby#eligibility" className="journey-sublink agri-sublink" title="PMFBY Crop Scheme Eligibility">
-                  🌾 PMFBY
-                </Link>
+                <Link to="/compare" className="journey-link">Open Matrix →</Link>
               </div>
             </div>
 
-            {/* Step 4: Compare Policies -> Compare Page */}
+            {/* Step 5: Get Guidance */}
             <div className="journey-card">
-              <div className="journey-step-badge">Step 4</div>
-              <div className="journey-icon">⚖️</div>
-              <h4 className="journey-title">Compare Policies</h4>
-              <p className="journey-text">
-                Compare coverage limits, premiums, deductibles, and waiting periods side-by-side.
-              </p>
-              <div className="journey-action-group">
-                <Link to="/compare" className="journey-link" title="Open Policy Comparison Matrix">
-                  Compare Side-by-Side →
-                </Link>
+              <div className="journey-top">
+                <span className="journey-step-badge">5</span>
+                <h4 className="journey-title">Get Guidance</h4>
               </div>
-            </div>
-
-            {/* Step 5: Get Guidance -> Personalised Dashboard / Sign In */}
-            <div className="journey-card">
-              <div className="journey-step-badge">Step 5</div>
-              <div className="journey-icon">🛡️</div>
-              <h4 className="journey-title">Get Guidance</h4>
-              <p className="journey-text">
-                Step-by-step document checklists for enrollment, renewal, and claims.
-              </p>
+              <p className="journey-text">Enrollment, renewal &amp; claim checklists.</p>
               <div className="journey-action-group">
-                {user ? (
-                  <Link to="/dashboard" className="journey-link" title="Access enrollment and claim guidance">
-                    Guidance Dashboard →
-                  </Link>
-                ) : (
-                  <Link to="/login" className="journey-link" title="Sign in to access guidance">
-                    Sign In for Guidance →
-                  </Link>
-                )}
+                <Link to={user ? '/dashboard' : '/login'} className="journey-link">
+                  {user ? 'My Dashboard →' : 'Sign In →'}
+                </Link>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. TRUST & OFFICIAL PORTALS STRIP (Compact) */}
+      {/* 4. OFFICIAL PORTALS STRIP */}
       <section className="trust-section">
         <div className="container">
           <div className="trust-strip-card">
-            <div className="trust-strip-header">
-              <span className="badge badge-verified">Direct Statutory Access</span>
-              <h3 className="trust-strip-title">Official Government &amp; Regulatory Portals</h3>
-              <p className="trust-strip-subtitle">
-                InsureAssist provides independent guidance with direct links to verified public authorities:
-              </p>
+            <div className="trust-strip-meta">
+              <span className="badge badge-verified">Official Portals</span>
+              <span className="trust-strip-note">
+                Unbiased guidance with direct links to authorized public schemes
+              </span>
             </div>
 
             <div className="portals-grid-compact">
               <a href="https://pmjay.gov.in/" target="_blank" rel="noopener noreferrer" className="portal-pill">
-                <span className="portal-pill-icon">🏛️</span>
-                <span className="portal-pill-name">PM-JAY (pmjay.gov.in)</span>
+                <span>🏛️ PM-JAY Portal</span>
                 <span className="portal-pill-arrow">↗</span>
               </a>
-
               <a href="https://pmfby.gov.in/" target="_blank" rel="noopener noreferrer" className="portal-pill">
-                <span className="portal-pill-icon">🌾</span>
-                <span className="portal-pill-name">NCIP Portal (pmfby.gov.in)</span>
+                <span>🌾 NCIP (PMFBY)</span>
                 <span className="portal-pill-arrow">↗</span>
               </a>
-
               <a href="https://www.newindia.co.in/" target="_blank" rel="noopener noreferrer" className="portal-pill">
-                <span className="portal-pill-icon">🛡️</span>
-                <span className="portal-pill-name">New India Assurance</span>
+                <span>🛡️ New India Assurance</span>
                 <span className="portal-pill-arrow">↗</span>
               </a>
-
               <a href="https://www.aicofindia.com/" target="_blank" rel="noopener noreferrer" className="portal-pill">
-                <span className="portal-pill-icon">🌱</span>
-                <span className="portal-pill-name">AIC of India</span>
+                <span>🌱 AIC of India</span>
                 <span className="portal-pill-arrow">↗</span>
               </a>
             </div>
